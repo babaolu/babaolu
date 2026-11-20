@@ -11,7 +11,6 @@ Weekly GitHub Action script that:
 import os
 import re
 import sys
-import time
 import json
 import base64
 import requests
@@ -23,14 +22,15 @@ GITHUB_USER    = os.environ["GITHUB_USER"]
 GITHUB_TOKEN   = os.environ["GITHUB_TOKEN"]
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 
-README_PATH     = "README.md"
-GEMINI_MODEL    = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+README_PATH    = "README.md"
+GEMINI_MODEL   = "gemini-4-neon"
+FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash"]
 
 # Protocol & Host constants (prevents Markdown/UI auto-linkifiers from mangling URLs)
-GH_API          = "https" + "://api.github.com"
-GEMINI_API      = "https" + "://generativelanguage.googleapis.com"
-LINKEDIN_URL    = "https" + "://www.linkedin.com/in/babatunde-adeoti-1614b2b9/"
-CONTACT_EMAIL   = "babaolu98@gmail.com"
+GH_API         = "https" + "://api.github.com"
+GEMINI_API     = "https" + "://generativelanguage.googleapis.com"
+LINKEDIN_URL   = "https" + "://www.linkedin.com/in/babatunde-adeoti-1614b2b9/"
+CONTACT_EMAIL  = "babaolu98@gmail.com"
 
 # Repos to show in "Selected projects"
 TOP_N_SPOTLIGHT = 6
@@ -38,7 +38,7 @@ MAX_CONTEXT     = 20
 README_CHARS    = 1500
 COMMITS_LIMIT   = 10
 
-# Use a persistent session for connection pooling
+# Persistent session for connection pooling
 SESSION = requests.Session()
 SESSION.headers.update({
     "Authorization": f"Bearer {GITHUB_TOKEN}",
@@ -258,35 +258,27 @@ TONE & FORMAT
         f"{current_readme}"
     )
 
-    models_to_try = [GEMINI_MODEL]
-    for fallback in ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-2.5-flash"]:
-        if fallback not in models_to_try:
-            models_to_try.append(fallback)
-
-    last_exception = None
-    for model_name in models_to_try:
-        url = f"{GEMINI_API}/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
-
-        payload = {
-            "systemInstruction": {
-                "parts": [{"text": system_instruction}]
-            },
-            "contents": [{
-                "role": "user",
-                "parts": [{"text": user_content}]
-            }],
-            "generationConfig": {
-                "maxOutputTokens": 8192,
-            }
+    payload = {
+        "systemInstruction": {
+            "parts": [{"text": system_instruction}]
+        },
+        "contents": [{
+            "role": "user",
+            "parts": [{"text": user_content}]
+        }],
+        "generationConfig": {
+            "temperature": 0.3,
+            "maxOutputTokens": 8192,
         }
+    }
 
-        response = None
-        for attempt in range(1, 4):
-            if attempt == 1:
-                print(f"🤖  Attempting generateContent with model '{model_name}'...")
-            else:
-                print(f"🤖  Retrying generateContent with model '{model_name}' (attempt {attempt}/3)...")
+    models_to_try = list(dict.fromkeys([GEMINI_MODEL] + FALLBACK_MODELS))
+    response = None
 
+    for model_name in models_to_try:
+        url = f"{GEMINI_API}/v1beta/models/{model_name}:generateContent"
+        try:
+            print(f"🤖  Attempting generateContent with model '{model_name}'...")
             response = requests.post(
                 url,
                 headers={
@@ -294,54 +286,37 @@ TONE & FORMAT
                     "x-goog-api-key": GEMINI_API_KEY,
                 },
                 json=payload,
-                timeout=90,
+                timeout=(15, 180),  # 15s connect, 180s read
             )
-
-            if response.status_code in (429, 503) and attempt < 3:
-                print(f"⚠️ HTTP {response.status_code} received from '{model_name}'. Retrying in {attempt * 3}s...")
-                time.sleep(attempt * 3)
-                continue
+            response.raise_for_status()
             break
+        except requests.exceptions.Timeout:
+            print(f"⏳  Model '{model_name}' timed out. Trying next fallback...")
+        except requests.exceptions.HTTPError as e:
+            err_body = response.text[:300] if response is not None else ""
+            print(f"⚠️  Model '{model_name}' failed ({e}): {err_body}")
 
-        if not response.ok:
-            print(f"❌ Gemini API request to '{model_name}' failed with HTTP {response.status_code}:")
-            try:
-                print(json.dumps(response.json(), indent=2))
-            except Exception:
-                print(response.text)
-            try:
-                response.raise_for_status()
-            except requests.exceptions.HTTPError as e:
-                last_exception = e
-                continue
+    if response is None or not response.ok:
+        print("❌ ERROR: All Gemini model attempts failed.")
+        return ""
 
-        response_data = response.json()
-        candidate = response_data.get("candidates", [{}])[0]
+    response_data = response.json()
+    candidate = response_data.get("candidates", [{}])[0]
 
-        finish_reason = candidate.get("finishReason", "UNKNOWN")
-        if finish_reason != "STOP":
-            print(f"⚠️ WARNING: Gemini stopped generating early. Reason: {finish_reason}")
+    finish_reason = candidate.get("finishReason", "UNKNOWN")
+    if finish_reason != "STOP":
+        print(f"⚠️ WARNING: Gemini stopped generating early. Reason: {finish_reason}")
 
-        try:
-            parts = candidate.get("content", {}).get("parts", [])
-            # Skip thought parts if present and collect text parts
-            text_parts = [p.get("text", "") for p in parts if not p.get("thought") and "text" in p]
-            text = "\n".join(text_parts).strip()
-            if not text and parts:
-                text = parts[-1].get("text", "").strip()
-
-            if text.startswith("```"):
-                text = re.sub(r"^```(?:markdown|md)?\s*\n", "", text)
-                text = re.sub(r"\n```\s*$", "", text)
-            return text.strip()
-        except (KeyError, IndexError, AttributeError):
-            print("❌ ERROR: Could not extract text from Gemini response.")
-            print(f"Full response debug: {json.dumps(response_data, indent=2)}")
-            return ""
-
-    if last_exception:
-        raise last_exception
-    return ""
+    try:
+        text = candidate["content"]["parts"][0]["text"].strip()
+        if text.startswith("```"):
+            text = re.sub(r"^```(?:markdown|md)?\s*\n", "", text)
+            text = re.sub(r"\n```\s*$", "", text)
+        return text.strip()
+    except (KeyError, IndexError):
+        print("❌ ERROR: Could not extract text from Gemini response.")
+        print(f"Full response debug: {json.dumps(response_data, indent=2)}")
+        return ""
 
 # ── Write README ──────────────────────────────────────────────────────────────
 def update_readme(content: str) -> None:
@@ -369,7 +344,6 @@ def main():
     spotlight, context = collect_repo_data(all_repos)
 
     current_readme = read_current_readme()
-    print(f"🤖  Asking {GEMINI_MODEL} to rewrite the README …")
     new_readme = call_gemini(
         spotlight,
         context,
