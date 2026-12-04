@@ -172,4 +172,4 @@ Completed backend and DevOps cohort tasks covering API security, relational data
 
 ## Contact
 
-[Email](mailto:babaolu98@gmail.com) | [LinkedIn](https://www.linkedin.com/in/babatunde-adeoti-1614b2b9/)
+[Portfolio](https://babaolu.github.io) | [Email](mailto:babaolu98@gmail.com) | [LinkedIn](https://www.linkedin.com/in/babatunde-adeoti-1614b2b9/)

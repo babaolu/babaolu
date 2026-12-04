@@ -64,6 +64,7 @@
 ## Contact
 
 {% set contact_links = [] %}
+{% if profile.contact.website %}{% set _ = contact_links.append("[Portfolio](" ~ profile.contact.website ~ ")") %}{% endif %}
 {% if profile.contact.email %}{% set _ = contact_links.append("[Email](mailto:" ~ profile.contact.email ~ ")") %}{% endif %}
 {% if profile.contact.linkedin %}{% set _ = contact_links.append("[LinkedIn](" ~ profile.contact.linkedin ~ ")") %}{% endif %}
 {% for link in profile.contact.links | default([]) %}{% set _ = contact_links.append("[" ~ link.label ~ "](" ~ link.url ~ ")") %}{% endfor %}
