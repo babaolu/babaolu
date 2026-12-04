@@ -6,11 +6,14 @@ import argparse
 import copy
 import difflib
 import json
+import os
 import sys
+from pathlib import Path
 from typing import Any, Sequence
 
 from .check import run_leak_check
 from .config import (
+    GH_API,
     PUBLIC_END_MARKER,
     PUBLIC_START_MARKER,
     PortfolioPaths,
@@ -24,6 +27,7 @@ from .config import (
 from .data import (
     PrivateSourceGroup,
     dump_yaml,
+    extract_github_owner_repo,
     find_matching_project,
     load_private_sources,
     load_profile,
@@ -216,7 +220,8 @@ def cmd_weekly(paths: PortfolioPaths) -> int:
             entry["started"] = (detail.get("created_at") or "")[:7]
             entry["last_active"] = (detail.get("pushed_at") or "")[:7]
             entry["featured"] = False
-            entry["hidden"] = False
+            entry["hidden"] = True
+            entry["needs_review"] = True
             entry["source"] = "auto"
             entry["approved"] = True
             projects.append(entry)
@@ -246,6 +251,25 @@ def cmd_weekly(paths: PortfolioPaths) -> int:
     save_projects(paths, projects)
     with paths.readme_path.open("w", encoding="utf-8", newline="") as f:
         f.write(new_readme)
+
+    pending_slugs = [
+        str(p.get("slug")) for p in projects if p.get("needs_review") is True
+    ]
+    if pending_slugs:
+        print(f"🕵️  Pending review ({len(pending_slugs)}): {', '.join(pending_slugs)}")
+
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if summary_path:
+        lines = ["### Portfolio Weekly Sync\n"]
+        if pending_slugs:
+            lines.append("Pending `needs_review` entries:\n")
+            for slug in pending_slugs:
+                lines.append(f"- `{slug}`\n")
+        else:
+            lines.append("No entries pending review.\n")
+        with Path(summary_path).open("a", encoding="utf-8") as sf:
+            sf.writelines(lines)
+
     print("✅  Weekly public update complete.")
     return 0
 
@@ -431,6 +455,90 @@ def cmd_render(paths: PortfolioPaths, dry_run: bool = False) -> int:
     return 0
 
 
+def cmd_review(paths: PortfolioPaths) -> int:
+    """List pending `needs_review` entries alongside repository README, description, and topics."""
+    require_local_run("review")
+
+    projects = load_projects(paths)
+    pending = [p for p in projects if p.get("needs_review") is True]
+    if not pending:
+        print("No entries pending review.")
+        return 0
+
+    profile = load_profile(paths) if paths.profile_path.exists() else {}
+    github_user = get_github_user(profile)
+    github_token = get_github_token(allow_gh_cli=True)
+    client = GitHubClient(token=github_token, github_user=github_user)
+
+    for entry in pending:
+        slug = str(entry.get("slug") or "")
+        repo_url = entry.get("repo_url")
+        owner_repo = extract_github_owner_repo(repo_url)
+        repo_meta: dict[str, Any] = {}
+        readme_extract = ""
+        if owner_repo:
+            try:
+                fetched = client.gh_get(f"{GH_API}/repos/{owner_repo}")
+                if isinstance(fetched, dict):
+                    repo_meta = fetched
+            except Exception:
+                repo_meta = {}
+            _, readme_extract = client.fetch_readme_raw_and_extract(owner_repo)
+
+        print(f"=== Pending Review: {slug} ===")
+        print(f"Title: {entry.get('title')}")
+        print(f"Repo URL: {repo_url or '(none)'}")
+        print(f"Description: {repo_meta.get('description') or '(none)'}")
+        topics = repo_meta.get("topics") or []
+        print(f"Topics: {', '.join(topics) if topics else '(none)'}")
+        print(f"README extract: {readme_extract or '(empty)'}")
+        print("Draft entry:")
+        print(dump_yaml(entry).rstrip())
+        print("")
+
+    return 0
+
+
+def cmd_publish(paths: PortfolioPaths, slug: str) -> int:
+    """Verify and publish a pending `needs_review` entry into public portfolio rotation."""
+    require_local_run("publish")
+
+    projects = copy.deepcopy(load_projects(paths))
+    target: dict[str, Any] | None = None
+    for entry in projects:
+        if entry.get("slug") == slug:
+            target = entry
+            break
+
+    if target is None:
+        print(f"❌ Project '{slug}' not found in {paths.projects_path}.", file=sys.stderr)
+        return 1
+
+    if target.get("needs_review") is not True:
+        print(
+            f"❌ Refusing to publish '{slug}': entry does not have needs_review: true.",
+            file=sys.stderr,
+        )
+        return 1
+
+    target["hidden"] = False
+    target["needs_review"] = False
+    target["source"] = "manual"
+
+    errors = run_leak_check(
+        paths,
+        include_private_sources=True,
+        projects_override=projects,
+    )
+    if errors:
+        _print_leak_errors(errors)
+        return 1
+
+    save_projects(paths, projects)
+    print(f"✅  Published '{slug}' (hidden: false, needs_review: false, source: manual).")
+    return 0
+
+
 def cmd_check(paths: PortfolioPaths) -> int:
     """Run leak checks across committed portfolio data, README.md, and local sources if present."""
     errors = run_leak_check(paths, include_private_sources=True)
@@ -469,6 +577,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print rendered README.md to stdout without writing.",
     )
 
+    sub.add_parser("review", help="Locally inspect pending `needs_review` entries.")
+
+    publish_p = sub.add_parser(
+        "publish", help="Leak-check and publish a pending `needs_review` entry."
+    )
+    publish_p.add_argument("slug", help="Slug of the pending entry in portfolio/projects.yaml.")
+
     sub.add_parser("check", help="Run leak checks against portfolio data and README.md.")
     return parser
 
@@ -489,6 +604,10 @@ def main(argv: Sequence[str] | None = None, paths: PortfolioPaths | None = None)
             return cmd_approve(resolved_paths, slug=args.slug)
         if args.command == "render":
             return cmd_render(resolved_paths, dry_run=args.dry_run)
+        if args.command == "review":
+            return cmd_review(resolved_paths)
+        if args.command == "publish":
+            return cmd_publish(resolved_paths, slug=args.slug)
         if args.command == "check":
             return cmd_check(resolved_paths)
     except Exception as exc:

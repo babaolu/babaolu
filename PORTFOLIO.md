@@ -6,13 +6,14 @@ This repository uses a data-first pipeline (`portfolio/`) to maintain `README.md
 
 | Mode | Command | Where it runs | What it updates |
 | :--- | :--- | :--- | :--- |
-| **Weekly (public-only)** | `python -m portfolio weekly` (or `python update_profile.py`) | GitHub Actions & local | Drafts new public repos (`source: auto`), refreshes dates/stack on existing `auto` entries, and updates **only** the block between `<!-- PORTFOLIO:PUBLIC:START -->` and `<!-- PORTFOLIO:PUBLIC:END -->` in `README.md`. Matches against both `repo_url` and `extra_links` so merged repos are not re-added. Never reads `portfolio/local/` and never touches `source: manual` or `visibility: private` entries. |
+| **Weekly (public-only)** | `python -m portfolio weekly` (or `python update_profile.py`) | GitHub Actions & local | Drafts new public repos (`source: auto`, `hidden: true`, `needs_review: true`, `approved: true`), refreshes dates/stack on existing `auto` entries, prints pending slugs (and writes `$GITHUB_STEP_SUMMARY` in CI), and updates **only** the block between `<!-- PORTFOLIO:PUBLIC:START -->` and `<!-- PORTFOLIO:PUBLIC:END -->` in `README.md`. Matches against both `repo_url` and `extra_links` so merged repos are not re-added. Never reads `portfolio/local/` and never touches `source: manual` or `visibility: private` entries. |
+| **Review / Publish** | `python -m portfolio review` / `python -m portfolio publish <slug>` | Local machine only (refuses in `GITHUB_ACTIONS`) | `review` displays each pending `needs_review` entry alongside its repo README extract, description, and topics. `publish <slug>` leak-checks and sets `hidden: false`, `needs_review: false`, `source: manual`. |
 | **Local full run** | `python -m portfolio render` | Local machine only (refuses in `GITHUB_ACTIONS`) | Deterministically re-renders the **entire** `README.md` from `portfolio/profile.yaml` and all approved projects in `portfolio/projects.yaml`: header, focus areas, `Flagship & Private Work` (`PRIVATE` block), `Open-Source Projects` (`PUBLIC` block), `Experience` (with `Education`), `Technical Skills`, and `Contact`. Use `--dry-run` to preview on stdout. |
 
 ## Project Fields (`portfolio/projects.yaml`)
 
 - Required: `slug`, `title`, `visibility` (`public` \| `private`), `summary` (30–80 words), `highlights` (2–4 normally, up to 6 when `modules` is absent), `stack`, `category`, `started`/`last_active` (`YYYY-MM`), `featured`, `hidden`, `source` (`auto` \| `manual`), `approved`.
-- Optional: `priority` (integer, lower = earlier, omitted = last), `status` (`active` \| `ongoing` \| `prototype` \| `completed`), `live_url`, `extra_links` (`[{label, url}]`), `modules` (`[{name, description}]`), `role`.
+- Optional: `priority` (integer, lower = earlier, omitted = last), `status` (`active` \| `ongoing` \| `prototype` \| `completed`), `needs_review` (bool), `live_url`, `extra_links` (`[{label, url}]`), `modules` (`[{name, description}]`), `role`, `architecture` (`{direction: LR|TB, nodes: [{id, label, detail, kind, planned?}], edges: [...]}` for site diagrams, not rendered in README), `media` (`[{type: video|image, src, poster?, alt, caption?}]` relative to `/media/<slug>/`, not rendered in README).
 
 ## Adding, Approving, and Rendering a Private Project
 

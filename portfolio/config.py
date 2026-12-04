@@ -11,7 +11,7 @@ GH_API = "https" + "://api.github.com"
 GEMINI_API = "https" + "://generativelanguage.googleapis.com"
 
 GEMINI_MODEL = "gemini-4-neon"
-FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash"]
+FALLBACK_MODELS = ["gemini-3.8-flash"]
 
 TOP_N_SPOTLIGHT = 6
 README_CHARS = 1500

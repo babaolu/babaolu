@@ -1,10 +1,10 @@
-"""YAML loading, saving, project selection, and normalization helpers."""
+"""YAML loading, saving, project selection, validation, and normalization helpers."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import yaml
@@ -17,8 +17,13 @@ PROJECTS_HEADER = (
     "# `source: manual` or `visibility: private`.\n"
     "# Optional fields: `priority` (int, lower = earlier; omitted = last),\n"
     "# `status` (active|ongoing|prototype|completed), `extra_links` ([{label, url}]),\n"
-    "# `modules` ([{name, description}]); `highlights` supports 2-4 items (up to 6 without modules).\n"
+    "# `modules` ([{name, description}]), `needs_review` (bool), `architecture` ({direction, nodes, edges}),\n"
+    "# `media` ([{type, src, poster?, alt, caption?}]); `highlights` supports 2-4 items (up to 6 without modules).\n"
 )
+
+ARCHITECTURE_DIRECTIONS = {"LR", "TB"}
+ARCHITECTURE_NODE_KINDS = {"input", "service", "model", "store", "ui", "external", "process"}
+MEDIA_TYPES = {"video", "image"}
 
 
 @dataclass(frozen=True)
@@ -101,11 +106,7 @@ def load_private_sources(paths: PortfolioPaths) -> list[PrivateSourceGroup]:
         )
 
     # Legacy wrapped mapping: {"repos": {"owner/repo": "slug", ...}}
-    if (
-        len(raw) == 1
-        and "repos" in raw
-        and isinstance(raw["repos"], dict)
-    ):
+    if len(raw) == 1 and "repos" in raw and isinstance(raw["repos"], dict):
         raw = raw["repos"]
 
     groups_by_slug: dict[str, list[str]] = {}
@@ -167,6 +168,154 @@ def load_private_sources(paths: PortfolioPaths) -> list[PrivateSourceGroup]:
         )
         for slug, repos in groups_by_slug.items()
     ]
+
+
+def validate_project_architecture(arch: Any, slug: str) -> list[str]:
+    """Validate optional project `architecture` diagram schema and DAG invariants."""
+    errors: list[str] = []
+    if not isinstance(arch, dict):
+        return [f"projects.yaml ({slug}): architecture must be a mapping"]
+
+    direction = arch.get("direction")
+    if direction not in ARCHITECTURE_DIRECTIONS:
+        errors.append(
+            f"projects.yaml ({slug}): architecture.direction must be 'LR' or 'TB'"
+        )
+
+    nodes = arch.get("nodes")
+    if not isinstance(nodes, list) or not nodes:
+        errors.append(f"projects.yaml ({slug}): architecture.nodes must be a non-empty list")
+        return errors
+
+    if len(nodes) > 12:
+        errors.append(
+            f"projects.yaml ({slug}): architecture.nodes has {len(nodes)} nodes (max 12)"
+        )
+
+    node_ids: set[str] = set()
+    for idx, node in enumerate(nodes):
+        if not isinstance(node, dict):
+            errors.append(
+                f"projects.yaml ({slug}): architecture.nodes[{idx}] must be a mapping"
+            )
+            continue
+        nid = str(node.get("id") or "").strip()
+        label = str(node.get("label") or "").strip()
+        detail = str(node.get("detail") or "").strip()
+        kind = node.get("kind")
+        if not nid:
+            errors.append(
+                f"projects.yaml ({slug}): architecture.nodes[{idx}] missing id"
+            )
+        elif nid in node_ids:
+            errors.append(
+                f"projects.yaml ({slug}): duplicate architecture node id '{nid}'"
+            )
+        else:
+            node_ids.add(nid)
+        if not label:
+            errors.append(
+                f"projects.yaml ({slug}): architecture node '{nid or idx}' missing label"
+            )
+        if not detail:
+            errors.append(
+                f"projects.yaml ({slug}): architecture node '{nid or idx}' missing detail"
+            )
+        if kind not in ARCHITECTURE_NODE_KINDS:
+            errors.append(
+                f"projects.yaml ({slug}): architecture node '{nid or idx}' invalid kind '{kind}'"
+            )
+        if "planned" in node and not isinstance(node["planned"], bool):
+            errors.append(
+                f"projects.yaml ({slug}): architecture node '{nid or idx}' planned must be a boolean"
+            )
+
+    edges = arch.get("edges") or []
+    if not isinstance(edges, list):
+        errors.append(f"projects.yaml ({slug}): architecture.edges must be a list")
+        return errors
+
+    adj: dict[str, list[str]] = {nid: [] for nid in node_ids}
+    for idx, edge in enumerate(edges):
+        if not isinstance(edge, dict):
+            errors.append(
+                f"projects.yaml ({slug}): architecture.edges[{idx}] must be a mapping"
+            )
+            continue
+        src = str(edge.get("from") or "").strip()
+        dst = str(edge.get("to") or "").strip()
+        if src not in node_ids:
+            errors.append(
+                f"projects.yaml ({slug}): architecture edge[{idx}] unknown 'from' node '{src}'"
+            )
+        if dst not in node_ids:
+            errors.append(
+                f"projects.yaml ({slug}): architecture edge[{idx}] unknown 'to' node '{dst}'"
+            )
+        if src in node_ids and dst in node_ids:
+            adj[src].append(dst)
+
+    if arch.get("allow_cycles") is not True:
+        state: dict[str, int] = {nid: 0 for nid in node_ids}
+
+        def has_cycle(cur: str) -> bool:
+            state[cur] = 1
+            for nxt in adj.get(cur, []):
+                if state[nxt] == 1:
+                    return True
+                if state[nxt] == 0 and has_cycle(nxt):
+                    return True
+            state[cur] = 2
+            return False
+
+        for nid in node_ids:
+            if state[nid] == 0 and has_cycle(nid):
+                errors.append(
+                    f"projects.yaml ({slug}): architecture contains a cycle (set allow_cycles: true if intentional)"
+                )
+                break
+
+    return errors
+
+
+def _is_safe_relative_media_path(value: str) -> bool:
+    if not value or value.startswith("/") or "://" in value:
+        return False
+    parts = PurePosixPath(value).parts
+    return bool(parts) and ".." not in parts
+
+
+def validate_project_media(media: Any, slug: str) -> list[str]:
+    """Validate optional project `media` list."""
+    errors: list[str] = []
+    if not isinstance(media, list):
+        return [f"projects.yaml ({slug}): media must be a list"]
+
+    for idx, item in enumerate(media):
+        if not isinstance(item, dict):
+            errors.append(f"projects.yaml ({slug}): media[{idx}] must be a mapping")
+            continue
+        mtype = item.get("type")
+        src = str(item.get("src") or "").strip()
+        alt = str(item.get("alt") or "").strip()
+        poster = item.get("poster")
+
+        if mtype not in MEDIA_TYPES:
+            errors.append(
+                f"projects.yaml ({slug}): media[{idx}].type must be 'video' or 'image'"
+            )
+        if not _is_safe_relative_media_path(src):
+            errors.append(
+                f"projects.yaml ({slug}): media[{idx}].src '{src}' must be relative to /media/{slug}/"
+            )
+        if not alt:
+            errors.append(f"projects.yaml ({slug}): media[{idx}] missing alt text")
+        if poster is not None and str(poster).strip():
+            if not _is_safe_relative_media_path(str(poster).strip()):
+                errors.append(
+                    f"projects.yaml ({slug}): media[{idx}].poster must be relative to /media/{slug}/"
+                )
+    return errors
 
 
 def slugify(value: str) -> str:

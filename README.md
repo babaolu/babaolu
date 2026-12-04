@@ -86,11 +86,11 @@ Designed and built VulkanMind, a local multi-agent AI system for Vulkan-Hpp/VMA 
 **Stack:** Python, LangGraph, FastAPI, Qdrant, SQLite, LlamaParse, Graphify
 
 ### [TerAI](https://github.com/babaolu/TerAI)
-Led the native ARM64 C++20 rewrite of TerAI, a terminal AI assistant for Termux using direct `libcurl` HTTP/SSE/NDJSON streaming with zero provider SDKs. It supports cloud providers, local Ollama, and optional in-process `llama.cpp` (`libllama.so`) linkage alongside a ReAct tool loop, token optimizer, and background code-improvement daemon.
+Led the native ARM64 C++20 rewrite of TerAI, a terminal AI assistant for Termux using direct `libcurl` HTTP/SSE/NDJSON streaming with zero provider SDKs. It supports cloud providers, local Ollama, and optional in-process `llama.cpp` (`libllama.so`) linkage alongside a ReAct tool loop, token optimizer, and background Ollama code-improvement daemon.
 
 * Direct `libcurl` providers for Anthropic, Gemini, OpenAI-compatible endpoints (OpenAI, OpenRouter, HuggingFace, NVIDIA NIM), and local Ollama.
 * Optional `TERAI_ENABLE_LLAMA_CPP` build linking `libllama.so` in-process (`LocalLlamaProvider`) with persistent context and KV-cache prefix reuse.
-* Hermes-style ReAct agent loop (`shell`, `filesystem`, `web_search`), code-fence-aware token optimizer, and `fork()`/`setsid()` background Ollama daemon.
+* Hermes-style ReAct agent loop (`shell`, `filesystem`, `web_search`), code-fence-aware token optimizer, and `fork()`/`setsid()` background Ollama code-improvement daemon.
 
 **Stack:** C++, CMake, libcurl, llama.cpp, Ollama, Termux
 
@@ -118,6 +118,7 @@ Built for the Meta Global AI Developer Hackathon, 3ill is a multi-phone 3D scene
 * Stdlib-only Python session server paired with browser capture and Three.js orbit/frustum coverage pages.
 * Meta SAM 3.1 segmentation stage (`pipeline/segment.py`) supporting occluder removal and subject masking before fusion.
 * COLMAP sparse pose estimation plus cloud-GPU CUDA-COLMAP dense point-cloud baking and frustum blind-spot visualization.
+* Placement guidance v1 (`pipeline/guide.py`) computing next-best-view hints from registered camera poses (walk-around gap over existing views vs. overhead 3D gap), following reconstruction rather than the live stream.
 
 **Stack:** Python, COLMAP, CUDA, SAM 3.1, Three.js, HTML, Shell
 <!-- PORTFOLIO:PUBLIC:END -->

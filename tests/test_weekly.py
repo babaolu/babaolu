@@ -183,10 +183,12 @@ def test_weekly_preserves_outer_bytes_filters_private_and_never_touches_manual(
     assert by_slug["auto-proj"]["stack"][:2] == ["Rust", "Python"]
     assert "FastAPI" in by_slug["auto-proj"]["stack"]
 
-    # New public entry added as auto + approved
+    # New public entry added as auto + approved + hidden + needs_review (review gate)
     assert by_slug["new-public-repo"]["source"] == "auto"
     assert by_slug["new-public-repo"]["approved"] is True
     assert by_slug["new-public-repo"]["visibility"] == "public"
+    assert by_slug["new-public-repo"]["hidden"] is True
+    assert by_slug["new-public-repo"]["needs_review"] is True
 
     # Private repos excluded
     assert "sneaky-private" not in by_slug
@@ -202,10 +204,12 @@ def test_weekly_preserves_outer_bytes_filters_private_and_never_touches_manual(
         "<!-- PORTFOLIO:PRIVATE:END -->\n\n"
         "OUTSIDE BOTTOM SENTINEL\n"
     )
-    assert "New Public Repo" in readme_after
+    # Pending draft must stay hidden from README until published
+    assert "New Public Repo" not in readme_after
+    assert "Auto Project" in readme_after
     assert "Manual Project" in readme_after
     # Featured manual project comes before non-featured auto projects
-    assert readme_after.index("Manual Project") < readme_after.index("New Public Repo")
+    assert readme_after.index("Manual Project") < readme_after.index("Auto Project")
 
 
 def test_weekly_aborts_when_markers_missing(tmp_portfolio: PortfolioPaths) -> None:

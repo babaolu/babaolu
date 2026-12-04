@@ -12,6 +12,8 @@ from .data import (
     load_private_sources,
     load_profile,
     load_projects,
+    validate_project_architecture,
+    validate_project_media,
 )
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -140,21 +142,24 @@ def _scan_text_for_leaks(
     return errors
 
 
-def _validate_private_entries(projects: list[dict[str, Any]]) -> list[str]:
-    """Verify structural invariants on private project entries."""
+def _validate_project_entries(projects: list[dict[str, Any]]) -> list[str]:
+    """Verify structural invariants on private entries, architecture, and media fields."""
     errors: list[str] = []
     for idx, entry in enumerate(projects):
-        if entry.get("visibility") != "private":
-            continue
-        slug = entry.get("slug") or f"entry[{idx}]"
-        if "repo_url" in entry and entry["repo_url"] is not None:
-            errors.append(
-                f"projects.yaml ({slug}): private entry must not have repo_url set"
-            )
-        if entry.get("approved") is not True:
-            errors.append(
-                f"projects.yaml ({slug}): private entry must have approved: true"
-            )
+        slug = str(entry.get("slug") or f"entry[{idx}]")
+        if entry.get("visibility") == "private":
+            if "repo_url" in entry and entry["repo_url"] is not None:
+                errors.append(
+                    f"projects.yaml ({slug}): private entry must not have repo_url set"
+                )
+            if entry.get("approved") is not True:
+                errors.append(
+                    f"projects.yaml ({slug}): private entry must have approved: true"
+                )
+        if "architecture" in entry and entry["architecture"] is not None:
+            errors.extend(validate_project_architecture(entry["architecture"], slug))
+        if "media" in entry and entry["media"] is not None:
+            errors.extend(validate_project_media(entry["media"], slug))
     return errors
 
 
@@ -182,7 +187,7 @@ def run_leak_check(
         else load_projects(paths)
     )
 
-    errors.extend(_validate_private_entries(projects))
+    errors.extend(_validate_project_entries(projects))
 
     contact_email = None
     if isinstance(profile.get("contact"), dict):
