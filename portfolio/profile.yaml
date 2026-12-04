@@ -1,0 +1,207 @@
+name: Babatunde Adeoti
+github_user: babaolu
+tagline: Building LLM pipelines, evaluation systems, and AI-powered products end to end.
+intro: >-
+  I build AI-powered products and LLM pipelines with explicit evaluation, verification, and
+  guardrails. I own the product specification, system architecture, evaluation criteria, and
+  testing, while directing AI coding agents to carry out most of the implementation. Recent
+  systems include [learn-assist](https://github.com/babaolu/learn-assist), a verified textbook
+  ingestion and testing pipeline, [MyG](https://github.com/babaolu/MyG), a LangGraph multi-agent
+  system for Vulkan/C++ engineering, and [babaolu](https://github.com/babaolu/babaolu), a
+  structured-JSON profile automation workflow. I hold a BSc in Chemical Engineering and am
+  completing an MSc in Biomedical Engineering, with a long-term focus on applying AI to
+  engineering and biomedical problems.
+
+focus_areas:
+  - title: LLM Pipelines & Evaluation
+    bullets:
+      - >-
+        Designed [learn-assist](https://github.com/babaolu/learn-assist) to test whether an
+        automated pipeline can teach a scanned technical textbook chapter without the learner
+        opening the source.
+      - >-
+        Paired a local FastAPI OCR microservice with vision-model transcription and multi-stage
+        verification checks to repair mangled mathematical notation in scanned PDFs.
+      - >-
+        Built two-bucket item-bank tooling with dual-model cross-checks, difficulty screening
+        against anchor items, blinding controls, and an offline test runner verified without models
+        or network access.
+
+  - title: AI-Native Product Engineering & Guardrails
+    bullets:
+      - >-
+        Built the [babaolu](https://github.com/babaolu/babaolu) portfolio pipeline around
+        schema-constrained Gemini JSON drafts, model fallbacks, and deterministic Jinja2 rendering
+        instead of freeform LLM rewrites, with pre-write leak checks and public-only CI filtering.
+      - >-
+        Designed [MyG](https://github.com/babaolu/MyG) (VulkanMind) with a LangGraph state graph,
+        Qdrant + Graphify retrieval, SQLite checkpoints, and human-approved skill writebacks, and
+        built [TerAI](https://github.com/babaolu/TerAI) in C++20 for Termux with optional
+        in-process `llama.cpp` linkage.
+      - >-
+        Operate an agent-directed engineering workflow across repositories using written specs,
+        context manifests (`AGENTS.md`, `CLAUDE.md`), and verification gates to review and ship
+        multi-language systems.
+
+  - title: Computer Vision
+    bullets:
+      - >-
+        Built [3ill](https://github.com/babaolu/3ill) for the Meta Global AI Developer Hackathon,
+        integrating Meta's SAM 3.1 segmentation stage (`pipeline/segment.py`) to isolate subjects or
+        strip occluders from multi-phone captures.
+      - >-
+        Combined SAM 3.1 masking with COLMAP sparse pose reconstruction, a cloud-GPU CUDA-COLMAP
+        dense point-cloud baking script, and a Three.js frustum coverage viewer.
+
+  - title: Full-Stack Product Delivery
+    bullets:
+      - >-
+        Shipped [clirt](https://github.com/babaolu/clirt) and its
+        [Android client](https://github.com/babaolu/clirt-mobile) across SvelteKit 3/Svelte 5,
+        Neon Postgres with Drizzle ORM, and Expo/React Native, sharing a `/api/v1` JSON API and
+        Better Auth Google OAuth.
+      - >-
+        Designed a shared pure SVG apparel renderer powering the browser drag-and-drop customizer,
+        mobile slider previews, server-side order snapshots, Pusher Channels live cart sync, and
+        Mailgun order confirmations.
+
+  - title: Native Graphics & On-Device Systems
+    bullets:
+      - >-
+        Directed the architecture of [MobileCAD](https://github.com/babaolu/MobileCAD), a native
+        Android 3D CAD application built on C++20, Vulkan 1.1–1.4, `NativeActivity`, Manifold CSG,
+        architectural BIM primitives, and STEP/DXF/STL/OBJ exporters.
+      - >-
+        Led setup of an on-device ARM64 Termux build, 16 KB page-alignment, and APK signing
+        toolchain paired with GitHub Actions release packaging.
+
+experience:
+  - title: Platform Engineer (Volunteer)
+    org: GracePlace Ibadan
+    start: "2026-06"
+    end: Present
+    summary: >-
+      Solo technical lead designing and shipping a multi-application church management platform on
+      a shared Supabase backend and cross-subdomain React/TypeScript frontends.
+    highlights:
+      - Built multi-provider LLM report parsing and summarization alongside shared RBAC, follow-up CRM, CMS, and public 3D site modules.
+      - Maintained shared auth, permission hooks, design tokens, and typed API contracts as versioned GitHub Packages consumed across repositories.
+
+  - title: Independent Software & AI Engineer
+    org: Self-Employed
+    start: "2026-06"
+    end: Present
+    summary: >-
+      Designed and delivered full-stack web products and automated client systems using
+      agent-directed implementation and end-to-end test suites.
+    highlights:
+      - Built a multi-tenant PWA quotation, invoice, and receipt system for a catering business with PDF, PNG, and Word exports and Playwright end-to-end verification.
+      - Shipped custom event and tribute web applications in Svelte 5, Vite, HTML, and JavaScript.
+
+  - title: Software Engineering Intern
+    org: HNG Internship
+    start: "2026-09"
+    end: "2026-10"
+    summary: >-
+      Built full-stack web, mobile, and team product features across final-stage cohort sprints.
+    highlights:
+      - Contributed to team product work on the Zedu multi-client platform across the Zedu-Endor and upstream zedu-hng repositories.
+      - Designed and shipped the full-stack custom T-shirt e-commerce web and Android platform (Clirt) with SvelteKit, Drizzle ORM, Expo, and Pusher Channels.
+
+  - title: Software Engineering Intern
+    org: HNG Internship
+    start: "2026-04"
+    end: "2026-05"
+    summary: >-
+      Completed backend and DevOps cohort tasks covering API security, relational data modeling,
+      and team service integration.
+    highlights:
+      - Built REST API services with GitHub OAuth (PKCE), JWT/refresh tokens, RBAC, CSRF protection, rate limiting, and PostgreSQL persistence (`HNG_c14BE0`).
+      - Implemented Supabase-backed meals API endpoints for the `CAYA-HQ/Naija_Eats` team backend.
+
+education:
+  - degree: MSc Biomedical Engineering
+    institution: University of Ibadan
+    period: In progress
+  - degree: Software Engineering Programme
+    institution: ALX
+    period: Completed Nov 2024
+  - degree: BSc Chemical Engineering
+    institution: Obafemi Awolowo University
+    period: 2014–2019
+
+skills:
+  - category: LLM Pipelines, Agents & Evaluation
+    items:
+      - LangGraph
+      - Multi-Provider LLM Clients (Anthropic, Gemini, OpenRouter, NVIDIA NIM)
+      - Google Gemini API
+      - Structured JSON Schemas
+      - Vision-Model Transcription
+      - Dual-Model Verification
+      - Qdrant
+      - llama.cpp
+      - LlamaParse
+      - Prompt & Guardrail Design
+      - Agent-Directed Development
+      - FastAPI OCR Microservices
+  - category: Computer Vision & 3D
+    items:
+      - Meta SAM 3.1
+      - COLMAP
+      - CUDA
+      - React Three Fiber
+      - Three.js
+  - category: Languages
+    items:
+      - Python
+      - TypeScript
+      - JavaScript
+      - C++
+      - Svelte
+      - SQL
+      - Shell
+      - HTML
+      - CSS
+      - CMake
+      - Slang
+  - category: Web, Mobile & Data Infrastructure
+    items:
+      - Supabase
+      - SvelteKit
+      - React
+      - React Native
+      - Expo
+      - FastAPI
+      - Streamlit
+      - Drizzle ORM
+      - Neon Postgres
+      - SQLite
+      - Better Auth
+      - Pusher Channels
+      - Mailgun
+      - MetaTrader 5 & Alpaca APIs
+      - Playwright
+      - Vercel
+      - Jinja2
+      - PyYAML
+      - GitHub Actions
+  - category: Native Graphics & On-Device Systems
+    items:
+      - Vulkan 1.1–1.4
+      - Cook-Torrance GGX PBR
+      - Manifold CSG
+      - Android NDK
+      - Termux
+
+contact:
+  email: babaolu98@gmail.com
+  linkedin: https://www.linkedin.com/in/babatunde-adeoti-1614b2b9/
+
+voice:
+  authorship: >-
+    I act as architect and technical lead — I specify, review and test the systems;
+    implementation is largely done by AI coding agents I direct. Use verbs like built,
+    designed, shipped, led; never claim I personally hand-wrote low-level code unless
+    the project's `role` says so.
+  tone: Empirical, systems-focused, specific, and human; no buzzwords or vague superlatives.

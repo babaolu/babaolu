@@ -1,0 +1,15 @@
+# Maps private repositories -> portfolio project slug.
+# Copy this file to portfolio/local/private_sources.yaml (git-ignored).
+# This is the ONLY place private repository names may exist.
+#
+# Supports single-repo entries (`owner/repo: slug`) and multi-repo groups
+# (`slug: {repos: [...], allow_names: [...]}`).
+
+acme-org/example-billing-service: catering-invoicing
+
+parish-platform:
+  repos:
+    - northstar-parish/admin-portal
+    - northstar-parish/shared-kit
+  allow_names:
+    - "Northstar Parish"

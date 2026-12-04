@@ -1,0 +1,25 @@
+{% for project in projects %}
+### [{{ project.title }}]({{ project.repo_url }}){% if project.status %} · _{{ project.status | capitalize }}_{% endif %}{% if project.live_url %} · [Live]({{ project.live_url }}){% endif %}{% for link in project.extra_links | default([]) %} · [{{ link.label }}]({{ link.url }}){% endfor %}
+
+{{ project.summary }}
+{% if project.modules %}
+
+{% for mod in project.modules %}
+* **{{ mod.name }}:** {{ mod.description }}
+{% endfor %}
+{% endif %}
+{% if project.highlights %}
+
+{% for item in project.highlights %}
+* {{ item }}
+{% endfor %}
+{% endif %}
+
+{% if project.role %}
+**Role:** {{ project.role }}  
+{% endif %}
+**Stack:** {{ project.stack | join(", ") }}
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}

@@ -12,9 +12,9 @@ concurrency:
 jobs:
   update-profile:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
-      contents: write      # Needed to commit README.md changes
+      contents: write      # Needed to commit README.md and portfolio/projects.yaml changes
 
     steps:
       - name: Checkout repository
@@ -26,19 +26,19 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install -r requirements.txt
 
       - name: Generate AI profile
         env:
-          # Falls back to default GITHUB_TOKEN if PAT_TOKEN secret is not set
-          GITHUB_TOKEN:   ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          # Only use the scoped workflow GITHUB_TOKEN so CI cannot access private repos
+          GITHUB_TOKEN:   ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USER:    ${{ github.repository_owner }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python update_profile.py
+        run: python -m portfolio weekly
 
-      - name: Commit and push if README changed
+      - name: Commit and push if portfolio data or README changed
         run: |
-          git add README.md
+          git add README.md portfolio/projects.yaml
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else

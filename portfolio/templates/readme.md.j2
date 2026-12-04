@@ -1,0 +1,70 @@
+# {{ profile.name }}
+
+{{ profile.tagline }}
+
+{{ profile.intro }}
+
+## Core Focus Areas
+{% for area in profile.focus_areas %}
+
+**{{ area.title }}**
+{% for bullet in area.bullets %}
+* {{ bullet }}
+{% endfor %}
+{% endfor %}
+
+{% if private_block %}
+## Flagship & Private Work
+
+{% endif %}
+{{ private_start_marker }}
+{% if private_block %}
+{{ private_block }}
+{% endif %}
+{{ private_end_marker }}
+
+## Open-Source Projects
+
+{{ public_start_marker }}
+{% if public_block %}
+{{ public_block }}
+{% endif %}
+{{ public_end_marker }}
+{% if profile.experience or profile.education %}
+
+## Experience
+{% for exp in profile.experience | default([]) %}
+
+### {{ exp.title }} — {{ exp.org }} ({{ exp.start | format_ym }} – {{ exp.end | format_ym }})
+
+{{ exp.summary }}
+{% if exp.highlights %}
+
+{% for item in exp.highlights %}
+* {{ item }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% if profile.education %}
+
+### Education
+
+{% for edu in profile.education %}
+* **{{ edu.degree }}**, {{ edu.institution }} ({{ edu.period }})
+{% endfor %}
+{% endif %}
+{% endif %}
+
+## Technical Skills
+{% for group in profile.skills %}
+
+**{{ group.category }}:** {{ group["items"] | join(", ") }}
+{% endfor %}
+
+## Contact
+
+{% set contact_links = [] %}
+{% if profile.contact.email %}{% set _ = contact_links.append("[Email](mailto:" ~ profile.contact.email ~ ")") %}{% endif %}
+{% if profile.contact.linkedin %}{% set _ = contact_links.append("[LinkedIn](" ~ profile.contact.linkedin ~ ")") %}{% endif %}
+{% for link in profile.contact.links | default([]) %}{% set _ = contact_links.append("[" ~ link.label ~ "](" ~ link.url ~ ")") %}{% endfor %}
+{{ contact_links | join(" | ") }}

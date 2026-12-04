@@ -1,0 +1,623 @@
+# Portfolio project entries — source of truth for README.md and babaolu.github.io.
+# Automated runs (`python -m portfolio weekly`) MUST NEVER overwrite entries with
+# `source: manual` or `visibility: private`.
+# Optional fields: `priority` (int, lower = earlier; omitted = last),
+# `status` (active|ongoing|prototype|completed), `extra_links` ([{label, url}]),
+# `modules` ([{name, description}]); `highlights` supports 2-4 items (up to 6 without modules).
+
+- slug: learn-assist
+  title: learn-assist
+  visibility: public
+  repo_url: https://github.com/babaolu/learn-assist
+  extra_links:
+  - label: Predecessor (book2Lecture)
+    url: https://github.com/babaolu/book2Lecture
+  priority: 1
+  summary: Designed an empirical tutoring and evaluation pipeline to test whether learners can master
+    a scanned technical textbook chapter without reading the source, targeting Chapter 3 of Liang & Lauterbur
+    on MRI signal generation. A local OCR microservice and vision models transcribe and verify mangled
+    math scans before generating isolated item-banks and running offline assessments.
+  highlights:
+  - Derived from `book2Lecture`, carrying forward its decoupled FastAPI local OCR microservice for offline
+    LaTeX/math PDF transcription.
+  - Stage 1 math-PDF ingestion combining vision-model transcription with three-way comparison, equation/section
+    sequence checks, and cross-model spot verification.
+  - Two-bucket assessment tooling separating end-of-chapter book problems from multi-concept transfer
+    items with difficulty screening.
+  - Dual-model cross-checking, blinding controls, freeze integrity checks, and an offline test runner
+    verified without models or network.
+  stack:
+  - Python
+  - FastAPI OCR Microservice
+  - Vision Models
+  category: AI Systems & Educational Tooling
+  started: 2026-10
+  last_active: 2026-10
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+- slug: myg
+  title: MyG (VulkanMind)
+  visibility: public
+  repo_url: https://github.com/babaolu/MyG
+  priority: 2
+  summary: Designed and built VulkanMind, a local multi-agent AI system for Vulkan-Hpp/VMA graphics and
+    C++ systems engineering. A LangGraph state graph routes queries across platform detection, dual Qdrant/Graphify
+    knowledge retrieval, code generation, and validation-backed debugging, with SQLite checkpoints and
+    human-approved skill writebacks.
+  highlights:
+  - Deterministic LangGraph workflow (`platform_intelligence`, `router`, `knowledge_retrieval`, `code_generation`,
+    `debugger`) backed by SQLite checkpoints.
+  - Dual-path RAG combining metadata-filtered Qdrant vector queries (GPU vendor, OS, Vulkan version) with
+    a Graphify AST/code knowledge graph and LlamaParse PDF ingestion.
+  - Provider-agnostic `LLMClient` layer supporting Anthropic, OpenAI, Gemini REST, and Ollama, exposed
+    via FastAPI and an interactive shell.
+  - Guarded self-improvement loop extracting reusable Vulkan-Hpp/VMA fix procedures from execution traces
+    with explicit human-approval endpoints.
+  stack:
+  - Python
+  - LangGraph
+  - FastAPI
+  - Qdrant
+  - SQLite
+  - LlamaParse
+  - Graphify
+  category: LLM Agents & Developer Tooling
+  started: 2026-06
+  last_active: 2026-08
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+- slug: terai
+  title: TerAI
+  visibility: public
+  repo_url: https://github.com/babaolu/TerAI
+  priority: 3
+  summary: Led the native ARM64 C++20 rewrite of TerAI, a terminal AI assistant for Termux using direct
+    `libcurl` HTTP/SSE/NDJSON streaming with zero provider SDKs. It supports cloud providers, local Ollama,
+    and optional in-process `llama.cpp` (`libllama.so`) linkage alongside a ReAct tool loop, token optimizer,
+    and background code-improvement daemon.
+  highlights:
+  - Direct `libcurl` providers for Anthropic, Gemini, OpenAI-compatible endpoints (OpenAI, OpenRouter,
+    HuggingFace, NVIDIA NIM), and local Ollama.
+  - Optional `TERAI_ENABLE_LLAMA_CPP` build linking `libllama.so` in-process (`LocalLlamaProvider`) with
+    persistent context and KV-cache prefix reuse.
+  - Hermes-style ReAct agent loop (`shell`, `filesystem`, `web_search`), code-fence-aware token optimizer,
+    and `fork()`/`setsid()` background Ollama daemon.
+  stack:
+  - C++
+  - CMake
+  - libcurl
+  - llama.cpp
+  - Ollama
+  - Termux
+  category: On-Device AI & CLI Agents
+  started: 2026-07
+  last_active: 2026-07
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+- slug: babaolu
+  title: babaolu
+  visibility: public
+  repo_url: https://github.com/babaolu/babaolu
+  priority: 4
+  summary: Designed and shipped an AI-assisted portfolio pipeline pairing structured Gemini JSON drafting
+    with deterministic Jinja2 rendering and automated leak checks. A weekly GitHub Actions workflow collects
+    public repository metadata and recent commits, drafts new public entries under a JSON response schema,
+    and updates marker-bounded README sections while protecting manual entries.
+  highlights:
+  - Public-only weekly sync querying `/users/{user}/events/public` and dropping private repositories at
+    every entry point.
+  - Structured Gemini JSON drafting with model fallbacks, request timeouts, and deterministic Jinja2 rendering
+    into marker-bounded README sections.
+  - Pre-write leak checks blocking private repo names, unknown GitHub URLs, stray emails, secrets, IP
+    addresses, and localhost references.
+  stack:
+  - Python
+  - GitHub Actions
+  - Google Gemini API
+  - Jinja2
+  - PyYAML
+  category: Developer Tooling & Automation
+  started: 2026-10
+  last_active: 2026-11
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+- slug: clirt
+  title: clirt
+  visibility: public
+  repo_url: https://github.com/babaolu/clirt
+  live_url: https://clirt-delta.vercel.app
+  extra_links:
+  - label: Android App (clirt-mobile)
+    url: https://github.com/babaolu/clirt-mobile
+  priority: 5
+  summary: Designed and shipped a cross-platform custom T-shirt e-commerce product for Nigeria across
+    a SvelteKit 3/Svelte 5 web app and an Expo/React Native Android client. A shared pure SVG renderer
+    drives browser drag-and-drop previews, Android `react-native-svg` previews, and server-side order
+    snapshots, backed by a `/api/v1` API, Drizzle ORM, and Neon Postgres.
+  highlights:
+  - Interactive web customizer (drag, touch, arrow-key positioning, 6 self-hosted fonts, 4 text effects)
+    paired with a slider-driven Android app sharing the same renderer.
+  - Shared server service layer backing web form actions and `/api/v1` mobile endpoints with integer-kobo
+    pricing and atomic Drizzle batch orders.
+  - Better Auth Google OAuth across web and mobile (`@better-auth/expo` + SecureStore), Pusher Channels
+    live cart sync, Mailgun emails, and pay-on-delivery across 36 Nigerian states plus the FCT.
+  stack:
+  - TypeScript
+  - SvelteKit
+  - Svelte
+  - React Native
+  - Expo
+  - Drizzle ORM
+  - Neon Postgres
+  - Better Auth
+  - Pusher Channels
+  - Mailgun
+  category: Full-Stack Web & Mobile
+  started: 2026-10
+  last_active: 2026-10
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+- slug: 3ill
+  title: 3ill
+  visibility: public
+  repo_url: https://github.com/babaolu/3ill
+  priority: 6
+  summary: Built for the Meta Global AI Developer Hackathon, 3ill is a multi-phone 3D scene reconstruction
+    prototype. Multiple phones upload scene photos through a browser capture page to a Python aggregator
+    server, where Meta's SAM 3.1 isolates subjects or strips occluders before COLMAP estimates camera
+    poses and a cloud GPU script bakes dense point clouds.
+  highlights:
+  - Stdlib-only Python session server paired with browser capture and Three.js orbit/frustum coverage
+    pages.
+  - Meta SAM 3.1 segmentation stage (`pipeline/segment.py`) supporting occluder removal and subject masking
+    before fusion.
+  - COLMAP sparse pose estimation plus cloud-GPU CUDA-COLMAP dense point-cloud baking and frustum blind-spot
+    visualization.
+  stack:
+  - Python
+  - COLMAP
+  - CUDA
+  - SAM 3.1
+  - Three.js
+  - HTML
+  - Shell
+  category: 3D Reconstruction & Computer Vision
+  started: 2026-10
+  last_active: 2026-11
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+- slug: mobilecad
+  title: MobileCAD
+  visibility: public
+  repo_url: https://github.com/babaolu/MobileCAD
+  priority: 7
+  summary: Designed and led MobileCAD, a native Android 3D CAD application targeting C++20 and Vulkan
+    1.1–1.4 with Cook-Torrance GGX PBR shading. Rather than wrapping standard Java/Kotlin UI frameworks,
+    it interfaces directly with Android's `NativeActivity` and `ANativeWindow` alongside a self-hosting
+    Termux toolchain that compiles, 16 KB page-aligns, and signs ARM64 release APKs on-device.
+  highlights:
+  - Direct C++20 and Vulkan 1.1–1.4 rendering loop via `NativeActivity`, `ANativeWindow`, and Slang-compiled
+    SPIR-V 1.3 shaders.
+  - Manifold CSG Boolean operations, 2D S-Pen/touch sketching, snapshot-based undo/redo, 3D point-to-point
+    calipers, and architectural BIM primitives.
+  - Import and export across STL, OBJ, ISO 10303-21 STEP AP214, AutoCAD DXF, and CRC32-checked `.mcadx`
+    project containers.
+  - On-device ARM64 Termux build and signing scripts paired with GitHub Actions APK release packaging.
+  stack:
+  - C++
+  - Vulkan
+  - CMake
+  - Shell
+  - Slang
+  - Android NDK
+  - Termux
+  category: Graphics & Mobile Systems
+  started: 2026-05
+  last_active: 2026-11
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+- slug: intergen
+  title: InterGen
+  visibility: public
+  repo_url: https://github.com/babaolu/InterGen
+  hidden: true
+  source: manual
+  approved: true
+- slug: graceplace
+  title: GracePlace Ibadan Management Platform
+  visibility: private
+  status: active
+  priority: 1
+  summary: Built as solo technical lead, this multi-application church administration platform for GracePlace
+    Ibadan pairs a switchable multi-provider LLM reporting pipeline with a congregation CRM, communications
+    CMS, and public 3D site. Four frontend subdomains share a single Express/Supabase backend with PostgreSQL
+    row-level security, a join-table permission model, and versioned GitHub Packages contracts.
+  modules:
+  - name: LLM Reporting & Exports
+    description: Switchable multi-provider AI report parsing and summarization across Anthropic Claude,
+      Google Gemini, OpenRouter, and NVIDIA NIM, with automated reminders, Telegram alerts, and PDF/DOCX
+      exports.
+  - name: Follow-Up CRM & Visitor State Machine
+    description: Tracks congregation transitions across prospect, visitor, and member categories with
+      assignment states, nurture email workflows, duplicate field resolution, and an attendance-taking
+      workspace limited to session setup, check-in checklists, and headcounts.
+  - name: Communications & CMS
+    description: Role-gated dashboard managing events, sermons, media galleries, blog posts, church details,
+      and manager-approved email campaign templates on a shared Supabase backend.
+  - name: Public 3D Homepage
+    description: Marketing and post-login hub built with React Three Fiber and Three.js that delegates
+      authentication to the shared platform cookie session.
+  - name: Shared Auth, RBAC & Packages
+    description: Cross-subdomain chunked cookie SSO on Supabase, a join-table permission model enforced
+      at RLS and API layers, and shared `@graceplace/platform-kit` and `@graceplace/api-types` npm packages.
+  highlights:
+  - Unified multi-subdomain architecture serving four React/TypeScript web applications from one Express
+    API and 57+ Supabase PostgreSQL migrations.
+  - Automated HTTP and PostgreSQL SQL test suites covering permissions, duplicate person merges, email
+    automations, and campaigns.
+  stack:
+  - TypeScript
+  - React
+  - Node.js
+  - Express
+  - Supabase
+  - PostgreSQL
+  - Anthropic Claude
+  - Google Gemini
+  - OpenRouter
+  - NVIDIA NIM
+  - React Three Fiber
+  - Three.js
+  - Tailwind CSS
+  - GitHub Packages
+  role: Solo Technical Lead & Platform Architect
+  category: AI Systems & Full-Stack Platform
+  started: 2026-06
+  last_active: 2026-11
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+- slug: neurotrade
+  title: NeuroTrade
+  visibility: private
+  status: ongoing
+  priority: 2
+  summary: Designing and testing an experimental multi-asset trading automation system built around a
+    four-agent LangGraph state graph and a 10-model ensemble combining ML models (LSTM, Random Forest,
+    XGBoost, LightGBM) with statistical (Kalman filter), reinforcement-learning (Q-learning) and rule-based
+    technical signals. Currently in active development and testing across demo/paper brokers, it pairs
+    MetaTrader 5 and Alpaca execution with an adaptive controller, watchlist scanner, Streamlit dashboard,
+    and Telegram logging.
+  highlights:
+  - Four-agent LangGraph state graph coordinating strategy research, lifecycle management across the 10-model
+    ensemble, regime monitoring, and order routing.
+  - Adaptive threshold controller dynamically clamping confidence cutoffs, penalizing underperforming
+    models, and triggering cooldown halts on consecutive losses or drawdown limits.
+  - Master watchlist scanner (~74 symbols) and dual-broker layer supporting MetaTrader 5 (forex/metals/energies)
+    and Alpaca (stocks/crypto) alongside Alpha Vantage earnings-window and sentiment filters.
+  - Operational tooling including a Streamlit monitoring dashboard, Telegram bot status/error log commands,
+    heartbeat health monitoring, and a walk-forward backtesting harness.
+  - Packaged with Windows-service installation scripts and shadow-mode logging for controlled offline
+    and paper-broker testing.
+  stack:
+  - Python
+  - LangGraph
+  - TensorFlow
+  - scikit-learn
+  - XGBoost
+  - LightGBM
+  - MetaTrader 5 API
+  - Alpaca API
+  - Alpha Vantage API
+  - Streamlit
+  - Telegram Bot API
+  category: LLM Agents & Quantitative Systems
+  started: 2026-05
+  last_active: 2026-06
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+- slug: airbnb-clone
+  title: AirBnB Clone
+  visibility: public
+  repo_url: https://github.com/babaolu/AirBnB_clone
+  hidden: true
+  source: manual
+  approved: true
+- slug: airbnb-clone-v2
+  title: AirBnB Clone v2
+  visibility: public
+  repo_url: https://github.com/babaolu/AirBnB_clone_v2
+  hidden: true
+  source: manual
+  approved: true
+- slug: airbnb-clone-v3
+  title: AirBnB Clone RESTful API & Console
+  visibility: public
+  repo_url: https://github.com/babaolu/AirBnB_clone_v3
+  hidden: true
+  source: manual
+  approved: true
+- slug: airbnb-clone-v4
+  title: AirBnB Clone v4
+  visibility: public
+  repo_url: https://github.com/babaolu/AirBnB_clone_v4
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-backend
+  title: Backend Services Repository
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-backend
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-backend-javascript
+  title: ALX Backend JavaScript
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-backend-javascript
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-backend-python
+  title: Backend Python Engineering Modules
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-backend-python
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-backend-storage
+  title: ALX Backend Storage
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-backend-storage
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-higher-level-programming
+  title: ALX Higher-Level Programming
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-higher_level_programming
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-interview
+  title: ALX Interview Preparation
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-interview
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-low-level-programming
+  title: Low-Level C Programming & Algorithms
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-low_level_programming
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-pre-course
+  title: ALX Pre-Course Foundations & Environment Setup
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-pre_course
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-system-engineering-devops
+  title: System Engineering and DevOps Portfolio
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-system_engineering-devops
+  hidden: true
+  source: manual
+  approved: true
+- slug: alx-zero-day
+  title: ALX Zero Day
+  visibility: public
+  repo_url: https://github.com/babaolu/alx-zero_day
+  hidden: true
+  source: manual
+  approved: true
+- slug: arm-ndk
+  title: ARM NDK Native Toolchain Infrastructure
+  visibility: public
+  repo_url: https://github.com/babaolu/arm-ndk
+  hidden: true
+  source: manual
+  approved: true
+- slug: babaolu-github-io
+  title: babaolu.github.io
+  visibility: public
+  repo_url: https://github.com/babaolu/babaolu.github.io
+  hidden: true
+  source: manual
+  approved: true
+- slug: binary-trees
+  title: Binary Trees Implementation in C
+  visibility: public
+  repo_url: https://github.com/babaolu/binary_trees
+  hidden: true
+  source: manual
+  approved: true
+- slug: dataviz
+  title: DataViz
+  visibility: public
+  repo_url: https://github.com/babaolu/DataViz
+  hidden: true
+  source: manual
+  approved: true
+- slug: dedication
+  title: Dedication Web Application
+  visibility: public
+  repo_url: https://github.com/babaolu/Dedication
+  hidden: true
+  source: manual
+  approved: true
+- slug: fix-my-code-challenge
+  title: Fix My Code Challenge
+  visibility: public
+  repo_url: https://github.com/babaolu/Fix_My_Code_Challenge
+  hidden: true
+  source: manual
+  approved: true
+- slug: hng14-stage2-devops
+  title: Containerized Multi-Service Job Processing System
+  visibility: public
+  repo_url: https://github.com/babaolu/hng14-stage2-devops
+  hidden: true
+  source: manual
+  approved: true
+- slug: hng-c14be0
+  title: Secure Demographic Intelligence API
+  visibility: public
+  repo_url: https://github.com/babaolu/HNG_c14BE0
+  hidden: true
+  source: manual
+  approved: true
+- slug: hng-c14be3-cli
+  title: Insighta CLI
+  visibility: public
+  repo_url: https://github.com/babaolu/HNG_c14BE3-cli
+  hidden: true
+  source: manual
+  approved: true
+- slug: hng-c14be3-portal
+  title: HNG Insighta Labs Portal
+  visibility: public
+  repo_url: https://github.com/babaolu/HNG_c14BE3-portal
+  hidden: true
+  source: manual
+  approved: true
+- slug: hng-c14do1
+  title: Express API Deployment with Nginx Reverse Proxy
+  visibility: public
+  repo_url: https://github.com/babaolu/HNG_c14DO1
+  hidden: true
+  source: manual
+  approved: true
+- slug: hng-c14do3
+  title: Real-Time HTTP Traffic Anomaly Detector
+  visibility: public
+  repo_url: https://github.com/babaolu/HNG_c14DO3
+  hidden: true
+  source: manual
+  approved: true
+- slug: hng-todo
+  title: HNG Todo
+  visibility: public
+  repo_url: https://github.com/babaolu/hng_todo
+  hidden: true
+  source: manual
+  approved: true
+- slug: invitation
+  title: Invitation & Seating Management System
+  visibility: public
+  repo_url: https://github.com/babaolu/invitation
+  hidden: true
+  source: manual
+  approved: true
+- slug: myhng
+  title: myHNG
+  visibility: public
+  repo_url: https://github.com/babaolu/myHNG
+  hidden: true
+  source: manual
+  approved: true
+- slug: pbr-v
+  title: pbr_V
+  visibility: public
+  repo_url: https://github.com/babaolu/pbr_V
+  hidden: true
+  source: manual
+  approved: true
+- slug: poot
+  title: Poot
+  visibility: public
+  repo_url: https://github.com/babaolu/Poot
+  status: prototype
+  priority: 8
+  summary: Designed and led Poot, a prototype decentralized mobile compute and storage network structured
+    as a Turborepo monorepo. Phase 1 implements a C++23 erasure-coding and encryption shard engine (native
+    and Emscripten/WASM targets), a C++23/PostgreSQL orchestrator service, React Native and Next.js 16
+    app shells, and a 10-node Docker/Python simulation testnet.
+  highlights:
+  - C++23 shard engine (`packages/shard-engine`) implementing Reed-Solomon GF(2^8) erasure coding, AES-256-GCM
+    encryption, and SHA-256 hashing with CTest unit tests.
+  - C++23 HTTP orchestrator (`services/orchestrator`) using libpq parameterized PostgreSQL queries for
+    miner registration, heartbeats, and shard assignments.
+  - 10-node Docker Compose and Python 3.12 simulation testnet verifying upload, sharding, replication,
+    and node-failure recovery.
+  - Turborepo monorepo with Next.js 16 customer console and React Native miner app UI shells.
+  stack:
+  - C++23
+  - Python
+  - TypeScript
+  - Next.js
+  - React Native
+  - WebAssembly
+  - CMake
+  - PostgreSQL
+  - Docker
+  - Turborepo
+  category: Distributed Systems & Infrastructure
+  started: 2026-05
+  last_active: 2026-08
+  featured: false
+  hidden: false
+  source: manual
+  approved: true
+- slug: rsa-factoring-challenge
+  title: RSA Factoring Challenge
+  visibility: public
+  repo_url: https://github.com/babaolu/RSA-Factoring-Challenge
+  hidden: true
+  source: manual
+  approved: true
+- slug: simplepay
+  title: SimplePay
+  visibility: public
+  repo_url: https://github.com/babaolu/SimplePay
+  hidden: true
+  source: manual
+  approved: true
+- slug: tunzalysis
+  title: Tunzalysis
+  visibility: public
+  repo_url: https://github.com/babaolu/Tunzalysis
+  hidden: true
+  source: manual
+  approved: true
+- slug: vulkantest
+  title: Vulkan Rendering Engine
+  visibility: public
+  repo_url: https://github.com/babaolu/VulkanTest
+  hidden: true
+  source: manual
+  approved: true
+- slug: vulkan-learning-trip
+  title: Vulkan Learning Trip
+  visibility: public
+  repo_url: https://github.com/babaolu/vulkan_learning_trip
+  hidden: true
+  source: manual
+  approved: true
+- slug: zero-day
+  title: Zero Day Infrastructure Testing
+  visibility: public
+  repo_url: https://github.com/babaolu/zero_day
+  hidden: true
+  source: manual
+  approved: true

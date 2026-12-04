@@ -8,6 +8,10 @@ __pycache__/
 .venv
 env/
 venv/
+.pytest_cache/
+
+# Portfolio local-only private data, caches, and drafts
+portfolio/local/
 
 # OS / Editor files
 .DS_Store
