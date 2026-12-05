@@ -2,7 +2,7 @@
 
 Building LLM pipelines, evaluation systems, and AI-powered products end to end.
 
-I build AI-powered products and LLM pipelines with explicit evaluation, verification, and guardrails. I own the product specification, system architecture, evaluation criteria, and testing, while directing AI coding agents to carry out most of the implementation. Recent systems include [learn-assist](https://github.com/babaolu/learn-assist), a verified textbook ingestion and testing pipeline, [MyG](https://github.com/babaolu/MyG), a LangGraph multi-agent system for Vulkan/C++ engineering, and [babaolu](https://github.com/babaolu/babaolu), a structured-JSON profile automation workflow. I hold a BSc in Chemical Engineering and am completing an MSc in Biomedical Engineering, with a long-term focus on applying AI to engineering and biomedical problems.
+I build AI-powered products and LLM pipelines with explicit evaluation, verification, and guardrails. I own the product specification, system architecture, evaluation criteria, and testing, while directing AI coding agents to carry out most of the implementation. Recent systems include [learn-assist](https://github.com/babaolu/learn-assist), a verified textbook ingestion and testing pipeline, [MyG](https://github.com/babaolu/MyG), a LangGraph multi-agent system for Vulkan/C++ engineering, and [babaolu](https://github.com/babaolu/babaolu), a structured-JSON profile automation workflow. I hold a BSc in Chemical Engineering and hold an MSc in Biomedical Engineering, with a long-term focus on applying AI to engineering and biomedical problems.
 
 ## Core Focus Areas
 
@@ -155,7 +155,7 @@ Completed backend and DevOps cohort tasks covering API security, relational data
 
 ### Education
 
-* **MSc Biomedical Engineering**, University of Ibadan (In progress)
+* **MSc Biomedical Engineering**, University of Ibadan (Completed Nov 2026)
 * **Software Engineering Programme**, ALX (Completed Nov 2024)
 * **BSc Chemical Engineering**, Obafemi Awolowo University (2014–2019)
 

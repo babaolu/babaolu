@@ -8,8 +8,8 @@ intro: >-
   systems include [learn-assist](https://github.com/babaolu/learn-assist), a verified textbook
   ingestion and testing pipeline, [MyG](https://github.com/babaolu/MyG), a LangGraph multi-agent
   system for Vulkan/C++ engineering, and [babaolu](https://github.com/babaolu/babaolu), a
-  structured-JSON profile automation workflow. I hold a BSc in Chemical Engineering and am
-  completing an MSc in Biomedical Engineering, with a long-term focus on applying AI to
+  structured-JSON profile automation workflow. I hold a BSc in Chemical Engineering and
+  hold an MSc in Biomedical Engineering, with a long-term focus on applying AI to
   engineering and biomedical problems.
 
 focus_areas:
@@ -122,7 +122,7 @@ experience:
 education:
   - degree: MSc Biomedical Engineering
     institution: University of Ibadan
-    period: In progress
+    period: Completed Nov 2026
   - degree: Software Engineering Programme
     institution: ALX
     period: Completed Nov 2024
