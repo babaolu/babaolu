@@ -3,7 +3,8 @@
 # `source: manual` or `visibility: private`.
 # Optional fields: `priority` (int, lower = earlier; omitted = last),
 # `status` (active|ongoing|prototype|completed), `extra_links` ([{label, url}]),
-# `modules` ([{name, description}]); `highlights` supports 2-4 items (up to 6 without modules).
+# `modules` ([{name, description}]), `needs_review` (bool), `architecture` ({direction, nodes, edges}),
+# `media` ([{type, src, poster?, alt, caption?}]); `highlights` supports 2-4 items (up to 6 without modules).
 
 - slug: learn-assist
   title: learn-assist
@@ -42,23 +43,28 @@
     nodes:
     - id: pdf
       label: Scanned PDF Chapter
-      detail: Rasterizes target textbook pages (Liang & Lauterbur Ch. 3) to 300 DPI PNG images via PyMuPDF in ingest.py.
+      detail: Rasterizes target textbook pages (Liang & Lauterbur Ch. 3) to 300 DPI PNG images via PyMuPDF
+        in ingest.py.
       kind: input
     - id: ocr_svc
       label: FastAPI OCR Microservice
-      detail: Runs an offline local OCR service derived from book2Lecture for math and LaTeX fallback transcription.
+      detail: Runs an offline local OCR service derived from book2Lecture for math and LaTeX fallback
+        transcription.
       kind: service
     - id: vision_ingest
       label: Vision Transcription
-      detail: Converts rendered chapter page images into structured Markdown text and equations using multimodal vision models.
+      detail: Converts rendered chapter page images into structured Markdown text and equations using
+        multimodal vision models.
       kind: model
     - id: verify
       label: Cross-Model Verification
-      detail: Applies three-way comparisons, equation and section sequence checks, and secondary-model spot audits.
+      detail: Applies three-way comparisons, equation and section sequence checks, and secondary-model
+        spot audits.
       kind: process
     - id: itembank
       label: Item-Bank & Freeze
-      detail: Builds Bucket A book items and Bucket B transfer items with dual-model keys, difficulty screens, and SHA-256 freeze checks.
+      detail: Builds Bucket A book items and Bucket B transfer items with dual-model keys, difficulty
+        screens, and SHA-256 freeze checks.
       kind: service
     - id: forms
       label: Blinded Form Assembler
@@ -129,23 +135,28 @@
     nodes:
     - id: client
       label: FastAPI & Shell Interface
-      detail: Accepts Vulkan-Hpp/VMA queries and explicit human approval decisions via HTTP endpoints or the CLI shell.
+      detail: Accepts Vulkan-Hpp/VMA queries and explicit human approval decisions via HTTP endpoints
+        or the CLI shell.
       kind: ui
     - id: platform_router
       label: Platform & Intent Router
-      detail: Executes platform detection (OS, GPU, Vulkan version) and intent routing inside the LangGraph workflow.
+      detail: Executes platform detection (OS, GPU, Vulkan version) and intent routing inside the LangGraph
+        workflow.
       kind: process
     - id: rag
       label: Dual Qdrant & Graphify RAG
-      detail: Combines metadata-filtered Qdrant vector search with Graphify AST/code knowledge graph lookups and LlamaParse PDF docs.
+      detail: Combines metadata-filtered Qdrant vector search with Graphify AST/code knowledge graph lookups
+        and LlamaParse PDF docs.
       kind: service
     - id: llm
       label: Provider-Agnostic LLMClient
-      detail: Generates C++ Vulkan code through a unified client supporting Anthropic, OpenAI, Gemini REST, and Ollama.
+      detail: Generates C++ Vulkan code through a unified client supporting Anthropic, OpenAI, Gemini
+        REST, and Ollama.
       kind: model
     - id: debugger
       label: Validation & Debugger Node
-      detail: Checks build/validation failures in a conditional graph branch and loops diagnostics back into synthesis.
+      detail: Checks build/validation failures in a conditional graph branch and loops diagnostics back
+        into synthesis.
       kind: process
     - id: checkpoint_store
       label: SQLite Checkpoints & Traces
@@ -153,7 +164,8 @@
       kind: store
     - id: skill_gate
       label: Human-Gated Self-Update
-      detail: Extracts reusable Vulkan-Hpp/VMA fix procedures and applies prompt writebacks only after explicit approval.
+      detail: Extracts reusable Vulkan-Hpp/VMA fix procedures and applies prompt writebacks only after
+        explicit approval.
       kind: process
     edges:
     - from: client
@@ -222,11 +234,13 @@
     nodes:
     - id: cli
       label: Termux C++20 REPL & CLI
-      detail: Parses interactive or one-shot terminal prompts and renders streamed markdown responses inside Termux or Linux.
+      detail: Parses interactive or one-shot terminal prompts and renders streamed markdown responses
+        inside Termux or Linux.
       kind: ui
     - id: optimizer
       label: Token Optimizer & Memory
-      detail: Prunes conversation context while preserving fenced code blocks and injects persistent session memory.
+      detail: Prunes conversation context while preserving fenced code blocks and injects persistent session
+        memory.
       kind: process
     - id: agent
       label: Hermes ReAct Agent Loop
@@ -234,19 +248,23 @@
       kind: process
     - id: tools
       label: Local Tool Registry
-      detail: Executes shell commands, sandboxed filesystem operations, and web searches returned into the agent loop.
+      detail: Executes shell commands, sandboxed filesystem operations, and web searches returned into
+        the agent loop.
       kind: service
     - id: providers
       label: Raw libcurl Providers
-      detail: Streams HTTP/SSE/NDJSON requests with zero SDKs to Anthropic, Gemini, OpenAI-compatible APIs, and Ollama.
+      detail: Streams HTTP/SSE/NDJSON requests with zero SDKs to Anthropic, Gemini, OpenAI-compatible
+        APIs, and Ollama.
       kind: service
     - id: local_llama
       label: In-Process llama.cpp
-      detail: Links libllama.so optionally (TERAI_ENABLE_LLAMA_CPP) with persistent context and KV-cache prefix reuse.
+      detail: Links libllama.so optionally (TERAI_ENABLE_LLAMA_CPP) with persistent context and KV-cache
+        prefix reuse.
       kind: model
     - id: daemon
       label: Background Code-Improvement Daemon
-      detail: Forks via setsid() on --daemon to scan repo paths, track a persistent attempt ledger, and apply targeted Ollama code improvements.
+      detail: Forks via setsid() on --daemon to scan repo paths, track a persistent attempt ledger, and
+        apply targeted Ollama code improvements.
       kind: service
     edges:
     - from: cli
@@ -316,27 +334,33 @@
     nodes:
     - id: github_api
       label: GitHub Public API
-      detail: Supplies owned public repositories, recent commits, languages, READMEs, and /events/public activity.
+      detail: Supplies owned public repositories, recent commits, languages, READMEs, and /events/public
+        activity.
       kind: external
     - id: weekly_sync
       label: Public-Only Weekly Sync
-      detail: Matches known repos, refreshes auto stacks/dates, protects manual entries, and isolates private sources in CI.
+      detail: Matches known repos, refreshes auto stacks/dates, protects manual entries, and isolates
+        private sources in CI.
       kind: process
     - id: gemini_drafter
       label: Structured Gemini Drafter
-      detail: Generates review-gated project drafts against a JSON schema using gemini-4-neon with gemini-3.8-flash fallback.
+      detail: Generates review-gated project drafts against a JSON schema using gemini-4-neon with gemini-3.8-flash
+        fallback.
       kind: model
     - id: local_tools
       label: Local Maintenance CLI
-      detail: Runs review, publish, draft-private, approve, and render commands exclusively outside GitHub Actions.
+      detail: Runs review, publish, draft-private, approve, and render commands exclusively outside GitHub
+        Actions.
       kind: service
     - id: leak_check
       label: Leak & Schema Validator
-      detail: Blocks private repo names, unknown GitHub URLs, stray emails, secret tokens, IPs, and invalid schemas before writes.
+      detail: Blocks private repo names, unknown GitHub URLs, stray emails, secret tokens, IPs, and invalid
+        schemas before writes.
       kind: process
     - id: data_store
       label: YAML Portfolio Catalog
-      detail: Stores profile.yaml and projects.yaml, holding new automated drafts as hidden + needs_review until published.
+      detail: Stores profile.yaml and projects.yaml, holding new automated drafts as hidden + needs_review
+        until published.
       kind: store
     - id: renderer
       label: Jinja2 README Renderer
@@ -344,7 +368,8 @@
       kind: service
     - id: site_build
       label: babaolu.github.io (Astro build)
-      detail: Fetches raw profile.yaml and projects.yaml directly from GitHub at build time via an Astro content loader.
+      detail: Fetches raw profile.yaml and projects.yaml directly from GitHub at build time via an Astro
+        content loader.
       kind: external
     edges:
     - from: github_api
@@ -415,31 +440,38 @@
     nodes:
     - id: web_client
       label: SvelteKit 3 Web App
-      detail: Browser customizer with drag, touch, and keyboard positioning using the pure renderShirtSvg module.
+      detail: Browser customizer with drag, touch, and keyboard positioning using the pure renderShirtSvg
+        module.
       kind: ui
     - id: mobile_client
       label: Expo Android Client
-      detail: React Native app (clirt-mobile) sharing renderShirtSvg via react-native-svg and encrypted token storage.
+      detail: React Native app (clirt-mobile) sharing renderShirtSvg via react-native-svg and encrypted
+        token storage.
       kind: ui
     - id: auth
       label: Better Auth (Google OAuth)
-      detail: Unifies web cookie sessions and mobile @better-auth/expo tokens across a single customer account.
+      detail: Unifies web cookie sessions and mobile @better-auth/expo tokens across a single customer
+        account.
       kind: service
     - id: api_services
       label: Shared Server Services
-      detail: Backs web actions and /api/v1 endpoints with shared customizationSchema validation and integer-kobo unitPrice.
+      detail: Backs web actions and /api/v1 endpoints with shared customizationSchema validation and integer-kobo
+        unitPrice.
       kind: service
     - id: neon_db
       label: Neon Postgres + Drizzle ORM
-      detail: Commits orders via atomic db.batch([...]) transactions storing server-rendered preview_svg snapshots.
+      detail: Commits orders via atomic db.batch([...]) transactions storing server-rendered preview_svg
+        snapshots.
       kind: store
     - id: pusher
       label: Pusher Channels Live Sync
-      detail: Broadcasts non-blocking cart-updated events on private user channels to keep tabs and devices synchronized.
+      detail: Broadcasts non-blocking cart-updated events on private user channels to keep tabs and devices
+        synchronized.
       kind: external
     - id: mailgun
       label: Mailgun HTTP API
-      detail: Delivers HTML-escaped order confirmation emails asynchronously and tracks status for one-click resends.
+      detail: Delivers HTML-escaped order confirmation emails asynchronously and tracks status for one-click
+        resends.
       kind: external
     edges:
     - from: web_client
@@ -488,9 +520,9 @@
     before fusion.
   - COLMAP sparse pose estimation plus cloud-GPU CUDA-COLMAP dense point-cloud baking and frustum blind-spot
     visualization.
-  - Placement guidance v1 (`pipeline/guide.py`) computing next-best-view hints from registered camera poses
-    (walk-around gap over existing views vs. overhead 3D gap), following reconstruction rather than the
-    live stream.
+  - Placement guidance v1 (`pipeline/guide.py`) computing next-best-view hints from registered camera
+    poses (walk-around gap over existing views vs. overhead 3D gap), following reconstruction rather than
+    the live stream.
   stack:
   - Python
   - COLMAP
@@ -511,11 +543,13 @@
     nodes:
     - id: phones
       label: Phone Capture Pages
-      detail: Browser capture clients (capture/index.html) uploading scene photos and videos over HTTP plus optional best-effort compass heading pings.
+      detail: Browser capture clients (capture/index.html) uploading scene photos and videos over HTTP
+        plus optional best-effort compass heading pings.
       kind: input
     - id: aggregator
       label: Python Aggregator Server
-      detail: Stdlib-only HTTP session coordinator (server/app.py) ingesting uploads and serving capture, orbit, coverage, and guide endpoints.
+      detail: Stdlib-only HTTP session coordinator (server/app.py) ingesting uploads and serving capture,
+        orbit, coverage, and guide endpoints.
       kind: service
     - id: segment
       label: Meta SAM 3.1 Segmentation
@@ -523,19 +557,23 @@
       kind: model
     - id: colmap_sparse
       label: COLMAP Sparse & Guide
-      detail: Estimates camera intrinsics and extrinsics (reconstruct.py, poses_to_json.py) and computes registered-pose walk gaps (guide.py).
+      detail: Estimates camera intrinsics and extrinsics (reconstruct.py, poses_to_json.py) and computes
+        registered-pose walk gaps (guide.py).
       kind: process
     - id: dense_gpu
       label: Cloud GPU Dense Baking
-      detail: Runs CUDA-accelerated COLMAP dense stereo fusion on cloud GPUs to reconstruct scene point clouds.
+      detail: Runs CUDA-accelerated COLMAP dense stereo fusion on cloud GPUs to reconstruct scene point
+        clouds.
       kind: process
     - id: viewer
       label: Three.js Orbit & Coverage Viewer
-      detail: Renders registered camera frustums alongside sparse and dense point clouds to expose blind spots and placement hints.
+      detail: Renders registered camera frustums alongside sparse and dense point clouds to expose blind
+        spots and placement hints.
       kind: ui
     - id: compute_lending
       label: Phone Compute Lending
-      detail: Architecture roadmap item in docs/HACKATHON.md and docs/ROADMAP.md to pool reconstruction across phones rather than a cloud GPU box.
+      detail: Architecture roadmap item in docs/HACKATHON.md and docs/ROADMAP.md to pool reconstruction
+        across phones rather than a cloud GPU box.
       kind: service
       planned: true
     edges:
@@ -600,11 +638,13 @@
     nodes:
     - id: native_input
       label: NativeActivity & TouchRouter
-      detail: Captures touch gestures and Samsung S-Pen coordinates directly via Android NativeActivity with system inset handling.
+      detail: Captures touch gestures and Samsung S-Pen coordinates directly via Android NativeActivity
+        with system inset handling.
       kind: input
     - id: cad_core
       label: C++20 CAD & CSG Engine
-      detail: Executes 2D sketching, manifold CSG Booleans, BIM primitives, 3D calipers, and snapshot undo/redo.
+      detail: Executes 2D sketching, manifold CSG Booleans, BIM primitives, 3D calipers, and snapshot
+        undo/redo.
       kind: process
     - id: mesh_sync
       label: MeshBuffer & SPIR-V Shaders
@@ -612,15 +652,18 @@
       kind: service
     - id: vulkan
       label: Vulkan 1.1–1.4 PBR Renderer
-      detail: Drives VulkanContext, Swapchain, and Pipeline for Cook-Torrance GGX shading straight to ANativeWindow.
+      detail: Drives VulkanContext, Swapchain, and Pipeline for Cook-Torrance GGX shading straight to
+        ANativeWindow.
       kind: ui
     - id: io_formats
       label: CAD I/O & .mcadx Containers
-      detail: Reads and writes STL, OBJ, ISO 10303-21 STEP AP214, AutoCAD DXF, and CRC32-checked .mcadx project files.
+      detail: Reads and writes STL, OBJ, ISO 10303-21 STEP AP214, AutoCAD DXF, and CRC32-checked .mcadx
+        project files.
       kind: store
     - id: toolchain
       label: Self-Hosting Termux ARM64 Build
-      detail: Compiles, 16 KB ELF page-aligns, and signs ARM64 release APKs directly in Termux or GitHub Actions.
+      detail: Compiles, 16 KB ELF page-aligns, and signs ARM64 release APKs directly in Termux or GitHub
+        Actions.
       kind: external
     edges:
     - from: toolchain
@@ -705,31 +748,38 @@
     nodes:
     - id: shared_kits
       label: Shared Packages & Auth Contracts
-      detail: Publishes versioned permission hooks, cross-subdomain cookie helpers, and TypeScript API contracts via GitHub Packages.
+      detail: Publishes versioned permission hooks, cross-subdomain cookie helpers, and TypeScript API
+        contracts via GitHub Packages.
       kind: service
     - id: homepage
       label: Public 3D Homepage
-      detail: React Three Fiber public site serving schedules, sermons, events, first-timer registration, and cookie SSO handoff.
+      detail: React Three Fiber public site serving schedules, sermons, events, first-timer registration,
+        and cookie SSO handoff.
       kind: ui
     - id: dashboards
       label: Role-Gated Web Portals
-      detail: Three React/TypeScript admin subdomains for Unit Reporting, Follow-Up CRM & Attendance, and Communications CMS.
+      detail: Three React/TypeScript admin subdomains for Unit Reporting, Follow-Up CRM & Attendance,
+        and Communications CMS.
       kind: ui
     - id: api
       label: Unified Express Platform API
-      detail: Enforces join-table permission checks across reporting, CRM state transitions, CMS endpoints, and scheduled jobs.
+      detail: Enforces join-table permission checks across reporting, CRM state transitions, CMS endpoints,
+        and scheduled jobs.
       kind: service
     - id: ai_reports
       label: Switchable Multi-Provider LLM
-      detail: Parses and summarizes monthly unit reports across Anthropic Claude, Google Gemini, OpenRouter, and NVIDIA NIM adapters.
+      detail: Parses and summarizes monthly unit reports across Anthropic Claude, Google Gemini, OpenRouter,
+        and NVIDIA NIM adapters.
       kind: model
     - id: supabase
       label: Supabase PostgreSQL & RLS
-      detail: Shared relational database (57+ migrations) and storage buckets enforcing row-level security at the data layer.
+      detail: Shared relational database (57+ migrations) and storage buckets enforcing row-level security
+        at the data layer.
       kind: store
     - id: comms_exports
       label: Notifications & Report Exports
-      detail: Dispatches scheduled reminders, email campaigns, Telegram operational alerts, and consolidated PDF/DOCX exports.
+      detail: Dispatches scheduled reminders, email campaigns, Telegram operational alerts, and consolidated
+        PDF/DOCX exports.
       kind: external
     edges:
     - from: shared_kits
@@ -804,27 +854,33 @@
       kind: input
     - id: ensemble
       label: 10-Model Signal Ensemble
-      detail: Blends LSTM, Random Forest, XGBoost, LightGBM, Kalman filter, Q-learning RL, and four rule-based signals.
+      detail: Blends LSTM, Random Forest, XGBoost, LightGBM, Kalman filter, Q-learning RL, and four rule-based
+        signals.
       kind: model
     - id: langgraph
       label: Four-Agent LangGraph Graph
-      detail: Coordinates Strategy Research, Model Lifecycle, Regime/Performance Monitoring, and Trading approval state transitions.
+      detail: Coordinates Strategy Research, Model Lifecycle, Regime/Performance Monitoring, and Trading
+        approval state transitions.
       kind: process
     - id: controller
       label: Adaptive Threshold Controller
-      detail: Clamps confidence cutoffs dynamically, penalizes weak models, and triggers loss-streak or drawdown cooldowns.
+      detail: Clamps confidence cutoffs dynamically, penalizes weak models, and triggers loss-streak or
+        drawdown cooldowns.
       kind: process
     - id: brokers
       label: Dual Demo/Paper Brokers
-      detail: Routes approved orders across MetaTrader 5 (forex/metals/energies) and Alpaca (stocks/crypto) with transaction cost modeling.
+      detail: Routes approved orders across MetaTrader 5 (forex/metals/energies) and Alpaca (stocks/crypto)
+        with transaction cost modeling.
       kind: external
     - id: perf_monitor
       label: Position & Walk-Forward Log
-      detail: Reconciles open positions, detects market regime shifts, logs shadow-mode cycles, and evaluates walk-forward performance.
+      detail: Reconciles open positions, detects market regime shifts, logs shadow-mode cycles, and evaluates
+        walk-forward performance.
       kind: store
     - id: ops_ui
       label: Streamlit & Telegram Ops
-      detail: Surfaces live metrics, cycle logs, heartbeat status, and manual/diagnostic controls across Streamlit and Telegram Bot API.
+      detail: Surfaces live metrics, cycle logs, heartbeat status, and manual/diagnostic controls across
+        Streamlit and Telegram Bot API.
       kind: ui
     edges:
     - from: market_data
@@ -1100,37 +1156,45 @@
     nodes:
     - id: testnet
       label: 10-Node Docker/Python Testnet
-      detail: Phase 1D integration runner (tools/testnet) exercising 10 simulated miners, 3x shard replication, node kills, and recovery checks.
+      detail: Phase 1D integration runner (tools/testnet) exercising 10 simulated miners, 3x shard replication,
+        node kills, and recovery checks.
       kind: process
     - id: shard_engine
       label: C++23 Shard Engine (WASM)
-      detail: Implemented packages/shard-engine library handling Reed-Solomon GF(2^8) erasure coding, AES-256-GCM encryption, and SHA-256 hashing.
+      detail: Implemented packages/shard-engine library handling Reed-Solomon GF(2^8) erasure coding,
+        AES-256-GCM encryption, and SHA-256 hashing.
       kind: process
     - id: orchestrator
       label: C++23 HTTP Orchestrator
-      detail: Implemented services/orchestrator HTTP server managing miner registration, heartbeats, and shard assignments.
+      detail: Implemented services/orchestrator HTTP server managing miner registration, heartbeats, and
+        shard assignments.
       kind: service
     - id: postgres
       label: PostgreSQL Persistence Store
-      detail: RAII libpq persistence store (postgres_store.cpp) using parameterized queries for miners and shard leases with in-memory fallback.
+      detail: RAII libpq persistence store (postgres_store.cpp) using parameterized queries for miners
+        and shard leases with in-memory fallback.
       kind: store
     - id: app_shells
       label: Next.js & React Native Shells
-      detail: Starter template UI shells (apps/customer-dashboard, apps/miner-app) in the monorepo; compute UI and mobile lending are not wired yet.
+      detail: Starter template UI shells (apps/customer-dashboard, apps/miner-app) in the monorepo; compute
+        UI and mobile lending are not wired yet.
       kind: ui
     - id: edge_proxy
       label: Edge Proxy & CDN Shield
-      detail: Documented stub (services/edge-proxy) planned in the README Phase 3 roadmap for customer ingress and progressive shard reassembly.
+      detail: Documented stub (services/edge-proxy) planned in the README Phase 3 roadmap for customer
+        ingress and progressive shard reassembly.
       kind: external
       planned: true
     - id: instance_runner
       label: Compute Instance Runner
-      detail: Documented stub (services/instance-runner) planned for dispatching customer workloads onto idle phone miners.
+      detail: Documented stub (services/instance-runner) planned for dispatching customer workloads onto
+        idle phone miners.
       kind: process
       planned: true
     - id: token_ledger
       label: Demand-Gated Token Ledger
-      detail: Documented stubs (services/token-ledger, packages/proof-system) planned in docs/tokenomics.md to mint tokens only on verified workloads.
+      detail: Documented stubs (services/token-ledger, packages/proof-system) planned in docs/tokenomics.md
+        to mint tokens only on verified workloads.
       kind: service
       planned: true
     edges:
