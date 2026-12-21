@@ -327,7 +327,7 @@
   - PyYAML
   category: Developer Tooling & Automation
   started: 2026-10
-  last_active: 2026-11
+  last_active: 2026-12
   featured: true
   hidden: false
   source: manual
@@ -432,7 +432,7 @@
   - Mailgun
   category: Full-Stack Web & Mobile
   started: 2026-10
-  last_active: 2026-10
+  last_active: 2026-12
   featured: true
   hidden: false
   source: manual
@@ -536,7 +536,7 @@
   - Shell
   category: 3D Reconstruction & Computer Vision
   started: 2026-10
-  last_active: 2026-11
+  last_active: 2026-12
   featured: true
   hidden: false
   source: manual
@@ -741,7 +741,7 @@
   role: Solo Technical Lead & Platform Architect
   category: AI Systems & Full-Stack Platform
   started: 2026-06
-  last_active: 2026-11
+  last_active: 2026-12
   featured: true
   hidden: false
   source: manual
@@ -806,6 +806,11 @@
     - from: api
       to: comms_exports
       label: alerts & exports
+  private_repo_ids:
+  - 1273798045
+  - 1309300589
+  - 1354848882
+  - 1363308582
 - slug: neurotrade
   title: NeuroTrade
   visibility: private
@@ -842,7 +847,7 @@
   - Telegram Bot API
   category: LLM Agents & Quantitative Systems
   started: 2026-05
-  last_active: 2026-06
+  last_active: 2026-12
   featured: true
   hidden: false
   source: manual
@@ -907,6 +912,8 @@
     - from: perf_monitor
       to: ops_ui
       label: metrics & alerts
+  private_repo_ids:
+  - 1229376857
 - slug: airbnb-clone
   title: AirBnB Clone
   visibility: public
@@ -1398,3 +1405,5 @@
     - from: store
       to: telegram
       label: job cards
+  private_repo_ids:
+  - 1496172015
