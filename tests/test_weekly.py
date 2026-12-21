@@ -170,9 +170,11 @@ def test_weekly_preserves_outer_bytes_filters_private_and_never_touches_manual(
     updated_projects = load_projects(tmp_portfolio)
     by_slug = {p["slug"]: p for p in updated_projects}
 
-    # Manual entry untouched (even last_active stays 2026-10, not 2026-11)
-    assert by_slug["manual-proj"]["last_active"] == "2026-10"
+    # Manual entry copy untouched; only last_active moves forward from the push date
+    assert by_slug["manual-proj"]["last_active"] == "2026-11"
     assert by_slug["manual-proj"]["source"] == "manual"
+    assert by_slug["manual-proj"]["stack"] == ["Python", "C++"]
+    assert by_slug["manual-proj"]["summary"].startswith("A manually maintained project")
 
     # Private entry untouched
     assert by_slug["client-platform"]["visibility"] == "private"

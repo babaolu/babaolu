@@ -11,10 +11,12 @@ import requests
 from .config import FALLBACK_MODELS, GEMINI_API, GEMINI_MODEL
 
 DEFAULT_AUTHORSHIP_VOICE = (
-    "I act as architect and technical lead — I specify, review and test the systems; "
-    "implementation is largely done by AI coding agents I direct. Use verbs like built, "
-    "designed, shipped, led; never claim I personally hand-wrote low-level code unless "
-    "the project's `role` says so."
+    "I act as architect and technical lead: I specify, review and test the systems, and "
+    "AI coding agents I direct carry out the implementation. Describe my part with verbs "
+    "like designed, directed, specified, led, evaluated, integrated or operated. Never say "
+    "I built, implemented, coded, wrote or shipped code myself; describe what the system "
+    "does instead. Never claim production use, user numbers or results the telemetry does "
+    "not show."
 )
 
 PROJECT_DRAFT_SCHEMA: dict[str, Any] = {
@@ -56,7 +58,13 @@ def build_system_instruction(
     allow_names: list[str] | None = None,
 ) -> str:
     """Build the Gemini system instruction for structured project entry drafting."""
-    authorship = (voice or {}).get("authorship") or DEFAULT_AUTHORSHIP_VOICE
+    voice = voice or {}
+    authorship = voice.get("authorship") or DEFAULT_AUTHORSHIP_VOICE
+    writing_rules = str(voice.get("writing_rules") or "").strip()
+    if writing_rules:
+        authorship = f"{authorship}\n• {writing_rules}"
+    elif voice.get("authorship"):
+        authorship = f"{authorship}\n• {DEFAULT_AUTHORSHIP_VOICE}"
 
     base_rules = f"""You are drafting a structured portfolio project entry from repository telemetry.
 Output valid JSON matching the requested schema.

@@ -12,7 +12,7 @@ I build AI-powered products and LLM pipelines with explicit evaluation, verifica
 * Built two-bucket item-bank tooling with dual-model cross-checks, difficulty screening against anchor items, blinding controls, and an offline test runner verified without models or network access.
 
 **AI-Native Product Engineering & Guardrails**
-* Built the [babaolu](https://github.com/babaolu/babaolu) portfolio pipeline around schema-constrained Gemini JSON drafts, model fallbacks, and deterministic Jinja2 rendering instead of freeform LLM rewrites, with pre-write leak checks and public-only CI filtering.
+* Designed the [babaolu](https://github.com/babaolu/babaolu) portfolio pipeline around schema-constrained Gemini JSON drafts, model fallbacks, and deterministic Jinja2 rendering instead of freeform LLM rewrites, with pre-write leak checks and private-repo discovery that never names a private repository in public logs.
 * Designed [MyG](https://github.com/babaolu/MyG) (VulkanMind) with a LangGraph state graph, Qdrant + Graphify retrieval, SQLite checkpoints, and human-approved skill writebacks, and built [TerAI](https://github.com/babaolu/TerAI) in C++20 for Termux with optional in-process `llama.cpp` linkage.
 * Operate an agent-directed engineering workflow across repositories using written specs, context manifests (`AGENTS.md`, `CLAUDE.md`), and verification gates to review and ship multi-language systems.
 
@@ -47,6 +47,21 @@ Built as solo technical lead, this multi-application church administration platf
 
 **Role:** Solo Technical Lead & Platform Architect  
 **Stack:** TypeScript, React, Node.js, Express, Supabase, PostgreSQL, Anthropic Claude, Google Gemini, OpenRouter, NVIDIA NIM, React Three Fiber, Three.js, Tailwind CSS, GitHub Packages
+
+### JobMe · _Active_
+_Private repository — details on request_
+
+JobMe is a personal job-search agent that runs on scheduled GitHub Actions jobs with a Postgres store and free-tier LLM APIs. It collects remote listings from job boards and company applicant-tracking systems, filters them in code for age, location eligibility and role fit, scores the survivors with an LLM, and drafts tailored CVs that a model from a different family audits against a fixed candidate profile. Applications stay manual.
+
+* A deterministic gate (listing age, location eligibility, role family) runs before any model call, backed by a fixed evaluation set checked in CI.
+* Aggregator listings are matched back to the employer's own Greenhouse, Lever, Ashby, Workable or SmartRecruiters posting, location is re-checked at the source, and roles missing from a known board are flagged as likely closed.
+* CV and cover-note drafts are grounded in one profile file. A rule-based audit rejects numbers, skills, dates or authorship claims the profile does not support, and an LLM auditor from a different model family reviews the rest.
+* Failure handling is explicit, with per-job isolation, a daily LLM call budget, and deferral rather than falling back to a weaker model. Drafts that fail only the LLM audit are delivered marked for human review.
+* Every eligible role reaches Telegram as a card with live CV status, apply and skip controls, and a daily summary. Submitting an application is always left to the user.
+* The test suite runs against a real Postgres service in CI, including a check that status values in code match the database constraints.
+
+**Role:** Designer & Technical Director (implementation by AI coding agents)  
+**Stack:** Python, PostgreSQL (Neon), psycopg, Pydantic, httpx, GitHub Actions, NVIDIA NIM, Google Gemini API, Typst, Telegram Bot API
 
 ### NeuroTrade · _Ongoing_
 _Private repository — details on request_
@@ -95,9 +110,9 @@ Led the native ARM64 C++20 rewrite of TerAI, a terminal AI assistant for Termux 
 **Stack:** C++, CMake, libcurl, llama.cpp, Ollama, Termux
 
 ### [babaolu](https://github.com/babaolu/babaolu)
-Designed and shipped an AI-assisted portfolio pipeline pairing structured Gemini JSON drafting with deterministic Jinja2 rendering and automated leak checks. A weekly GitHub Actions workflow collects public repository metadata and recent commits, drafts new public entries under a JSON response schema, and updates marker-bounded README sections while protecting manual entries.
+Designed an AI-assisted portfolio pipeline pairing structured Gemini JSON drafting with deterministic Jinja2 rendering and automated leak checks. A weekly GitHub Actions workflow collects repository metadata and recent commits, discovers new private projects through a read-only token, drafts redacted entries under a JSON response schema, and updates marker-bounded README sections while protecting hand-written entries.
 
-* Public-only weekly sync querying `/users/{user}/events/public` and dropping private repositories at every entry point.
+* Automatic private-repo discovery with redacted drafting, repo-id linking, topic-based opt-out, a bulk-publish hold, and public Actions logs that never name a private repository.
 * Structured Gemini JSON drafting with model fallbacks, request timeouts, and deterministic Jinja2 rendering into marker-bounded README sections.
 * Pre-write leak checks blocking private repo names, unknown GitHub URLs, stray emails, secrets, IP addresses, and localhost references.
 

@@ -90,17 +90,28 @@ def render_full_readme(
     return rendered.rstrip() + "\n"
 
 
-def replace_public_block_in_readme(readme_text: str, public_block: str) -> str:
-    """Replace only the text between PORTFOLIO:PUBLIC markers, leaving all outer bytes unchanged."""
-    start_idx = readme_text.find(PUBLIC_START_MARKER)
-    end_idx = readme_text.find(PUBLIC_END_MARKER)
+def _replace_marked_block(readme_text: str, start: str, end: str, block: str) -> str:
+    start_idx = readme_text.find(start)
+    end_idx = readme_text.find(end)
 
     if start_idx == -1 or end_idx == -1 or end_idx < start_idx:
-        raise ValueError(
-            f"Missing or malformed markers ({PUBLIC_START_MARKER} / {PUBLIC_END_MARKER}) in README.md."
-        )
+        raise ValueError(f"Missing or malformed markers ({start} / {end}) in README.md.")
 
-    before = readme_text[: start_idx + len(PUBLIC_START_MARKER)]
+    before = readme_text[: start_idx + len(start)]
     after = readme_text[end_idx:]
-    inner = f"\n{public_block.strip()}\n" if public_block.strip() else "\n"
+    inner = f"\n{block.strip()}\n" if block.strip() else "\n"
     return f"{before}{inner}{after}"
+
+
+def replace_public_block_in_readme(readme_text: str, public_block: str) -> str:
+    """Replace only the text between PORTFOLIO:PUBLIC markers, leaving all outer bytes unchanged."""
+    return _replace_marked_block(
+        readme_text, PUBLIC_START_MARKER, PUBLIC_END_MARKER, public_block
+    )
+
+
+def replace_private_block_in_readme(readme_text: str, private_block: str) -> str:
+    """Replace only the text between PORTFOLIO:PRIVATE markers, leaving all outer bytes unchanged."""
+    return _replace_marked_block(
+        readme_text, PRIVATE_START_MARKER, PRIVATE_END_MARKER, private_block
+    )

@@ -15,6 +15,8 @@ PROJECTS_HEADER = (
     "# Portfolio project entries — source of truth for README.md and babaolu.github.io.\n"
     "# Automated runs (`python -m portfolio weekly`) MUST NEVER overwrite entries with\n"
     "# `source: manual` or `visibility: private`.\n"
+    "# Public entries' `last_active` is advanced from GitHub push dates (never moved back);\n"
+    "# set `pin_dates: true` on an entry to freeze it.\n"
     "# Optional fields: `priority` (int, lower = earlier; omitted = last),\n"
     "# `status` (active|ongoing|prototype|completed), `extra_links` ([{label, url}]),\n"
     "# `modules` ([{name, description}]), `needs_review` (bool), `architecture` ({direction, nodes, edges}),\n"
@@ -168,6 +170,17 @@ def load_private_sources(paths: PortfolioPaths) -> list[PrivateSourceGroup]:
         )
         for slug, repos in groups_by_slug.items()
     ]
+
+
+def advance_month(current: Any, candidate: Any) -> str:
+    """Return the later of two 'YYYY-MM' values; never moves a date backwards."""
+    cur = str(current or "").strip()[:7]
+    cand = str(candidate or "").strip()[:7]
+    if not re.match(r"^\d{4}-\d{2}$", cand):
+        return cur
+    if not re.match(r"^\d{4}-\d{2}$", cur):
+        return cand
+    return max(cur, cand)
 
 
 def validate_project_architecture(arch: Any, slug: str) -> list[str]:

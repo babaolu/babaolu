@@ -25,7 +25,7 @@ from .config import (
     require_local_run,
 )
 from .data import (
-    PrivateSourceGroup,
+    advance_month,
     dump_yaml,
     extract_github_owner_repo,
     find_matching_project,
@@ -38,9 +38,16 @@ from .data import (
 )
 from .gemini_client import draft_project_entry
 from .github_client import GitHubClient, is_public_repo
+from .private_sync import (
+    build_group_gemini_context,
+    send_telegram,
+    sync_private_projects,
+)
 from .render import (
     render_full_readme,
+    render_private_block,
     render_public_block,
+    replace_private_block_in_readme,
     replace_public_block_in_readme,
 )
 
@@ -68,55 +75,6 @@ def _print_leak_errors(errors: list[str]) -> None:
     print("❌ Leak check failed:", file=sys.stderr)
     for err in errors:
         print(f"  - {err}", file=sys.stderr)
-
-
-def _build_group_gemini_context(
-    group: PrivateSourceGroup, bundles: list[dict[str, Any]]
-) -> tuple[dict[str, Any], list[str], str, str]:
-    """Assemble capped per-repo context for a private repo group into one Gemini payload."""
-    per_repo_readme_cap = 1500 if len(bundles) > 1 else 2500
-    all_langs: list[str] = []
-    created_dates: list[str] = []
-    pushed_dates: list[str] = []
-    repo_summaries: list[dict[str, Any]] = []
-
-    for idx, bundle in enumerate(bundles, start=1):
-        meta = bundle.get("repo_metadata") or {}
-        top_langs = bundle.get("top_languages") or []
-        for lang in top_langs:
-            if lang not in all_langs:
-                all_langs.append(lang)
-        if meta.get("created_at"):
-            created_dates.append(str(meta["created_at"])[:7])
-        if meta.get("pushed_at"):
-            pushed_dates.append(str(meta["pushed_at"])[:7])
-
-        repo_summaries.append(
-            {
-                "component_index": idx,
-                "description": meta.get("description") or "",
-                "topics": meta.get("topics") or [],
-                "primary_language": meta.get("language") or "",
-                "languages": top_langs,
-                "created_at": str(meta.get("created_at") or "")[:10],
-                "pushed_at": str(meta.get("pushed_at") or "")[:10],
-                "readme_extract": str(bundle.get("readme_extract") or "")[:per_repo_readme_cap],
-                "doc_extracts": bundle.get("doc_extracts") or {},
-                "schema_and_arch_paths": (bundle.get("schema_and_arch_paths") or [])[:25],
-                "recent_commits": (bundle.get("recent_commits") or [])[:10],
-            }
-        )
-
-    started = min(created_dates) if created_dates else ""
-    last_active = max(pushed_dates) if pushed_dates else ""
-    context = {
-        "slug": group.slug,
-        "allow_names": group.allow_names,
-        "repo_count": len(bundles),
-        "all_languages": all_langs,
-        "repositories": repo_summaries,
-    }
-    return context, all_langs, started, last_active
 
 
 def cmd_weekly(paths: PortfolioPaths) -> int:
@@ -163,8 +121,17 @@ def cmd_weekly(paths: PortfolioPaths) -> int:
             new_repos.append(repo)
             continue
 
-        # Never touch manual or private entries.
-        if matched.get("source") == "manual" or matched.get("visibility") == "private":
+        # Never touch private entries.
+        if matched.get("visibility") == "private":
+            continue
+
+        # Manual entries: copy is never touched, but `last_active` is a fact taken from
+        # GitHub, so it may move forward (never back) unless the entry pins its dates.
+        if matched.get("source") == "manual":
+            if matched.get("pin_dates") is not True and matched.get("last_active"):
+                newer = advance_month(matched.get("last_active"), repo.get("pushed_at"))
+                if newer and newer != str(matched.get("last_active")):
+                    matched["last_active"] = newer
             continue
 
         if matched.get("source") == "auto" and matched.get("visibility") == "public":
@@ -226,8 +193,42 @@ def cmd_weekly(paths: PortfolioPaths) -> int:
             entry["approved"] = True
             projects.append(entry)
 
+    # ── Private repos (automatic; needs the PORTFOLIO_READ_TOKEN secret) ──
+    # Logs here are public in CI: never print a private repository name.
+    private_synced = False
+    private_token = os.environ.get("PORTFOLIO_READ_TOKEN", "").strip()
+    if private_token:
+        print("🔒  Private sync: checking private repositories (names are never logged)...")
+        try:
+            result = sync_private_projects(
+                projects,
+                client=GitHubClient(token=private_token, github_user=github_user),
+                github_user=github_user,
+                profile=profile,
+                get_api_key=get_gemini_api_key,
+                allow_bulk=os.environ.get("ALLOW_BULK_PRIVATE", "").strip().lower() == "true",
+            )
+            private_synced = True
+            print(result.log_line())
+            if result.telegram_lines or result.held:
+                send_telegram(result.telegram_text())
+        except Exception as exc:
+            print(
+                "⚠️  Private sync failed; details sent to Telegram. Public update continues."
+            )
+            send_telegram(
+                "Portfolio private sync failed (check that PORTFOLIO_READ_TOKEN has not "
+                f"expired): {type(exc).__name__}: {str(exc)[:500]}"
+            )
+    else:
+        print("ℹ️  PORTFOLIO_READ_TOKEN not set: private repositories are not synced.")
+
     public_block = render_public_block(projects, paths)
     new_readme = replace_public_block_in_readme(current_readme, public_block)
+    if private_synced:
+        new_readme = replace_private_block_in_readme(
+            new_readme, render_private_block(projects, paths)
+        )
 
     verified_public_names = {
         r["full_name"]
@@ -319,8 +320,8 @@ def cmd_draft_private(paths: PortfolioPaths, slug_filter: str | None = None) -> 
         )
         cache_path.write_text(json.dumps(cache_payload, indent=2), encoding="utf-8")
 
-        repo_context, all_langs, started, last_active = _build_group_gemini_context(
-            group, bundles
+        repo_context, all_langs, started, last_active = build_group_gemini_context(
+            group.slug, group.allow_names, bundles
         )
 
         draft_kwargs: dict[str, Any] = {

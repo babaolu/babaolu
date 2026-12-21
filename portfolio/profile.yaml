@@ -30,9 +30,10 @@ focus_areas:
   - title: AI-Native Product Engineering & Guardrails
     bullets:
       - >-
-        Built the [babaolu](https://github.com/babaolu/babaolu) portfolio pipeline around
+        Designed the [babaolu](https://github.com/babaolu/babaolu) portfolio pipeline around
         schema-constrained Gemini JSON drafts, model fallbacks, and deterministic Jinja2 rendering
-        instead of freeform LLM rewrites, with pre-write leak checks and public-only CI filtering.
+        instead of freeform LLM rewrites, with pre-write leak checks and private-repo discovery
+        that never names a private repository in public logs.
       - >-
         Designed [MyG](https://github.com/babaolu/MyG) (VulkanMind) with a LangGraph state graph,
         Qdrant + Graphify retrieval, SQLite checkpoints, and human-approved skill writebacks, and
@@ -200,9 +201,15 @@ contact:
   website: https://babaolu.github.io
 
 voice:
+  # Shown publicly on the site's About page ("How I Work").
   authorship: >-
-    I act as architect and technical lead — I specify, review and test the systems;
-    implementation is largely done by AI coding agents I direct. Use verbs like built,
-    designed, shipped, led; never claim I personally hand-wrote low-level code unless
-    the project's `role` says so.
+    I act as architect and technical lead: I write the specification, set the architecture
+    and evaluation criteria, and review and test every change. AI coding agents I direct
+    carry out most of the implementation.
+  # Prompt-only rules for Gemini drafts; never rendered.
+  writing_rules: >-
+    Describe my part with verbs like designed, directed, specified, led, evaluated,
+    integrated or operated. Never say I built, implemented, coded, wrote or shipped code
+    myself; describe what the system does instead. Never claim production use, user
+    numbers or results the telemetry does not show.
   tone: Empirical, systems-focused, specific, and human; no buzzwords or vague superlatives.

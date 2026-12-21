@@ -3,7 +3,12 @@ name: AI Profile Update
 on:
   schedule:
     - cron: '0 4 * * 0'    # Every Sunday at 04:00 UTC (05:00 WAT)
-  workflow_dispatch:       # Manual trigger from the Actions tab
+  workflow_dispatch:       # Manual trigger from the Actions tab or `gh workflow run`
+    inputs:
+      allow_bulk_private:
+        description: 'Publish even when more than 3 new private projects are found in one run'
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -12,7 +17,7 @@ concurrency:
 jobs:
   update-profile:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: write      # Needed to commit README.md and portfolio/projects.yaml changes
 
@@ -30,10 +35,17 @@ jobs:
 
       - name: Generate AI profile
         env:
-          # Only use the scoped workflow GITHUB_TOKEN so CI cannot access private repos
+          # Public repos: the scoped workflow token.
           GITHUB_TOKEN:   ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USER:    ${{ github.repository_owner }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Private repos: a read-only fine-grained token (Contents + Metadata: read).
+          # If unset, private sync is skipped. This repo's logs are public, so the code
+          # never prints private repository names; details go to Telegram only.
+          PORTFOLIO_READ_TOKEN: ${{ secrets.PORTFOLIO_READ_TOKEN }}
+          TELEGRAM_BOT_TOKEN:   ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:     ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALLOW_BULK_PRIVATE:   ${{ inputs.allow_bulk_private && 'true' || 'false' }}
         run: python -m portfolio weekly
 
       - name: Commit and push if portfolio data or README changed

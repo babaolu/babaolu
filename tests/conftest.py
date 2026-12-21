@@ -20,6 +20,8 @@ from portfolio.data import save_projects
 def tmp_portfolio(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PortfolioPaths:
     """Create an isolated temporary portfolio workspace with templates and base files."""
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    for var in ("PORTFOLIO_READ_TOKEN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "ALLOW_BULK_PRIVATE"):
+        monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("GITHUB_TOKEN", "test-gh-token")
     monkeypatch.setenv("GITHUB_USER", "babaolu")
     monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")

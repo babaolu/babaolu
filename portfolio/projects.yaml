@@ -1,6 +1,8 @@
 # Portfolio project entries — source of truth for README.md and babaolu.github.io.
 # Automated runs (`python -m portfolio weekly`) MUST NEVER overwrite entries with
 # `source: manual` or `visibility: private`.
+# Public entries' `last_active` is advanced from GitHub push dates (never moved back);
+# set `pin_dates: true` on an entry to freeze it.
 # Optional fields: `priority` (int, lower = earlier; omitted = last),
 # `status` (active|ongoing|prototype|completed), `extra_links` ([{label, url}]),
 # `modules` ([{name, description}]), `needs_review` (bool), `architecture` ({direction, nodes, edges}),
@@ -305,13 +307,14 @@
   visibility: public
   repo_url: https://github.com/babaolu/babaolu
   priority: 4
-  summary: Designed and shipped an AI-assisted portfolio pipeline pairing structured Gemini JSON drafting
-    with deterministic Jinja2 rendering and automated leak checks. A weekly GitHub Actions workflow collects
-    public repository metadata and recent commits, drafts new public entries under a JSON response schema,
-    and updates marker-bounded README sections while protecting manual entries.
+  summary: Designed an AI-assisted portfolio pipeline pairing structured Gemini JSON drafting with deterministic
+    Jinja2 rendering and automated leak checks. A weekly GitHub Actions workflow collects repository metadata
+    and recent commits, discovers new private projects through a read-only token, drafts redacted entries
+    under a JSON response schema, and updates marker-bounded README sections while protecting hand-written
+    entries.
   highlights:
-  - Public-only weekly sync querying `/users/{user}/events/public` and dropping private repositories at
-    every entry point.
+  - Automatic private-repo discovery with redacted drafting, repo-id linking, topic-based opt-out, a bulk-publish
+    hold, and public Actions logs that never name a private repository.
   - Structured Gemini JSON drafting with model fallbacks, request timeouts, and deterministic Jinja2 rendering
     into marker-bounded README sections.
   - Pre-write leak checks blocking private repo names, unknown GitHub URLs, stray emails, secrets, IP
@@ -333,14 +336,14 @@
     direction: LR
     nodes:
     - id: github_api
-      label: GitHub Public API
-      detail: Supplies owned public repositories, recent commits, languages, READMEs, and /events/public
-        activity.
+      label: GitHub API
+      detail: Supplies public repositories and /events/public activity, plus private repositories through
+        a read-only token.
       kind: external
     - id: weekly_sync
-      label: Public-Only Weekly Sync
-      detail: Matches known repos, refreshes auto stacks/dates, protects manual entries, and isolates
-        private sources in CI.
+      label: Weekly Sync
+      detail: Matches known repos by URL or repo id, refreshes dates forward only, protects hand-written
+        entries, and holds bulk private publishes.
       kind: process
     - id: gemini_drafter
       label: Structured Gemini Drafter
@@ -807,7 +810,7 @@
   title: NeuroTrade
   visibility: private
   status: ongoing
-  priority: 2
+  priority: 3
   summary: Designing and testing an experimental multi-asset trading automation system built around a
     four-agent LangGraph state graph and a 10-model ensemble combining ML models (LSTM, Random Forest,
     XGBoost, LightGBM) with statistical (Kalman filter), reinforcement-learning (Q-learning) and rule-based
@@ -1264,3 +1267,134 @@
   hidden: true
   source: manual
   approved: true
+- slug: jobme
+  title: JobMe
+  visibility: private
+  status: active
+  priority: 2
+  summary: JobMe is a personal job-search agent that runs on scheduled GitHub Actions jobs with a Postgres
+    store and free-tier LLM APIs. It collects remote listings from job boards and company applicant-tracking
+    systems, filters them in code for age, location eligibility and role fit, scores the survivors with
+    an LLM, and drafts tailored CVs that a model from a different family audits against a fixed candidate
+    profile. Applications stay manual.
+  highlights:
+  - A deterministic gate (listing age, location eligibility, role family) runs before any model call,
+    backed by a fixed evaluation set checked in CI.
+  - Aggregator listings are matched back to the employer's own Greenhouse, Lever, Ashby, Workable or SmartRecruiters
+    posting, location is re-checked at the source, and roles missing from a known board are flagged as
+    likely closed.
+  - CV and cover-note drafts are grounded in one profile file. A rule-based audit rejects numbers, skills,
+    dates or authorship claims the profile does not support, and an LLM auditor from a different model
+    family reviews the rest.
+  - Failure handling is explicit, with per-job isolation, a daily LLM call budget, and deferral rather
+    than falling back to a weaker model. Drafts that fail only the LLM audit are delivered marked for
+    human review.
+  - Every eligible role reaches Telegram as a card with live CV status, apply and skip controls, and a
+    daily summary. Submitting an application is always left to the user.
+  - The test suite runs against a real Postgres service in CI, including a check that status values in
+    code match the database constraints.
+  stack:
+  - Python
+  - PostgreSQL (Neon)
+  - psycopg
+  - Pydantic
+  - httpx
+  - GitHub Actions
+  - NVIDIA NIM
+  - Google Gemini API
+  - Typst
+  - Telegram Bot API
+  role: Designer & Technical Director (implementation by AI coding agents)
+  category: LLM Pipelines & Evaluation
+  started: 2026-12
+  last_active: 2026-12
+  featured: true
+  hidden: false
+  source: manual
+  approved: true
+  architecture:
+    direction: LR
+    nodes:
+    - id: sources
+      label: Job Boards & ATS APIs
+      detail: Remote job boards, Hacker News hiring threads, and public Greenhouse, Lever, Ashby, Workable
+        and SmartRecruiters boards.
+      kind: input
+    - id: resolve
+      label: ATS Resolution
+      detail: Matches aggregator listings to the employer's own posting by exact or tightly bounded fuzzy
+        title match and re-checks location at the source.
+      kind: process
+    - id: gate
+      label: Deterministic Eligibility Gate
+      detail: Rejects stale listings, blocked geographies and out-of-scope role families in code before
+        any LLM call.
+      kind: process
+    - id: scorer
+      label: LLM Scorer & Action Rule
+      detail: Scores technical and seniority fit through NVIDIA NIM; the apply, stretch, verify or skip
+        decision is computed in code from the scores.
+      kind: model
+    - id: store
+      label: Postgres Job Store
+      detail: Holds jobs, scores, the CV queue, run history and the daily LLM call budget on Neon Postgres.
+      kind: store
+    - id: profile
+      label: Candidate Profile
+      detail: A single YAML file of verified facts, project authorship and allowed role titles that every
+        draft must be grounded in.
+      kind: input
+    - id: writer
+      label: CV & Cover-Note Writer
+      detail: Drafts a tailored CV and application pack per job, with a fallback chain of comparable-quality
+        models.
+      kind: model
+    - id: audit
+      label: Two-Stage Audit
+      detail: Rule-based grounding and overclaim checks, then a different-family LLM auditor; failures
+        get targeted repairs or are deferred.
+      kind: process
+    - id: render
+      label: Typst PDF Render
+      detail: Renders the ATS-friendly CV; contact details are injected only at render time and never
+        sent to a model.
+      kind: service
+    - id: telegram
+      label: Telegram Cards
+      detail: One card per eligible role with live CV status, apply and skip buttons, a queue command
+        and a daily summary.
+      kind: ui
+    edges:
+    - from: sources
+      to: resolve
+      label: raw listings
+    - from: resolve
+      to: gate
+      label: source-checked jobs
+    - from: gate
+      to: scorer
+      label: eligible jobs
+    - from: scorer
+      to: store
+      label: scores & action
+    - from: store
+      to: writer
+      label: queued jobs
+    - from: profile
+      to: writer
+      label: verified facts
+    - from: profile
+      to: audit
+      label: grounding rules
+    - from: writer
+      to: audit
+      label: draft CV & pack
+    - from: audit
+      to: render
+      label: passed drafts
+    - from: render
+      to: telegram
+      label: PDF reply
+    - from: store
+      to: telegram
+      label: job cards

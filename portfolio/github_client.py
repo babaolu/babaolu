@@ -82,6 +82,30 @@ class GitHubClient:
             page += 1
         return repos
 
+    def fetch_accessible_private_repos(self) -> list[dict[str, Any]]:
+        """List private repos the token can see (owned, collaborator, org member).
+
+        Needs a user token or a fine-grained PAT (PORTFOLIO_READ_TOKEN in CI); the Actions
+        GITHUB_TOKEN cannot list them.
+        """
+        repos: list[dict[str, Any]] = []
+        page = 1
+        while True:
+            batch = self.gh_get(
+                f"{GH_API}/user/repos?visibility=private"
+                f"&affiliation=owner,collaborator,organization_member"
+                f"&per_page=100&page={page}"
+            )
+            if not batch:
+                break
+            for repo in batch:
+                if isinstance(repo, dict) and repo.get("private") is True:
+                    repos.append(repo)
+            if len(batch) < 100:
+                break
+            page += 1
+        return repos
+
     def fetch_external_public_contributions(
         self, existing_repo_names: set[str]
     ) -> list[dict[str, Any]]:
