@@ -36,7 +36,11 @@ Weekly runs never change the wording of a `source: manual` entry, but they move 
 ## Project Fields (`portfolio/projects.yaml`)
 
 - Required: `slug`, `title`, `visibility` (`public` \| `private`), `summary` (30–80 words), `highlights` (2–4 normally, up to 6 when `modules` is absent), `stack`, `category`, `started`/`last_active` (`YYYY-MM`), `featured`, `hidden`, `source` (`auto` \| `manual`), `approved`.
-- Optional: `pin_dates` (bool), `private_repo_ids` (list of GitHub repo ids, written by the private sync), `priority` (integer, lower = earlier, omitted = last), `status` (`active` \| `ongoing` \| `prototype` \| `completed`), `needs_review` (bool), `live_url`, `extra_links` (`[{label, url}]`), `modules` (`[{name, description}]`), `role`, `architecture` (`{direction: LR|TB, nodes: [{id, label, detail, kind, planned?}], edges: [...]}` for site diagrams, not rendered in README), `media` (`[{type: video|image, src, poster?, alt, caption?}]` relative to `/media/<slug>/`, not rendered in README).
+- Optional: `one_liner` (one sentence, max 22 words; shown on site cards and the CV, not rendered in README. Gemini drafts it for new projects and it is left out if missing or too long; the site then falls back to the first sentence of `summary`), `pin_dates` (bool), `private_repo_ids` (list of GitHub repo ids, written by the private sync), `priority` (integer, lower = earlier, omitted = last), `status` (`active` \| `ongoing` \| `prototype` \| `completed`), `needs_review` (bool), `live_url`, `extra_links` (`[{label, url}]`), `modules` (`[{name, description}]`), `role`, `architecture` (`{direction: LR|TB, nodes: [{id, label, detail, kind, planned?}], edges: [...]}` for site diagrams, not rendered in README), `media` (`[{type: video|image, src, poster?, alt, caption?}]` relative to `/media/<slug>/`, not rendered in README).
+
+Weekly runs never change `one_liner`, `media`, `architecture` or `priority` on an existing entry.
+
+`portfolio/profile.yaml` also accepts an optional `short_intro`, used on the site homepage and CV in place of the full `intro`.
 
 ## Hand-writing a Private Project (optional)
 

@@ -17,7 +17,8 @@ PROJECTS_HEADER = (
     "# `source: manual` or `visibility: private`.\n"
     "# Public entries' `last_active` is advanced from GitHub push dates (never moved back);\n"
     "# set `pin_dates: true` on an entry to freeze it.\n"
-    "# Optional fields: `priority` (int, lower = earlier; omitted = last),\n"
+    "# Optional fields: `one_liner` (one sentence, max 22 words, shown on site cards and the CV),\n"
+    "# `priority` (int, lower = earlier; omitted = last),\n"
     "# `status` (active|ongoing|prototype|completed), `extra_links` ([{label, url}]),\n"
     "# `modules` ([{name, description}]), `needs_review` (bool), `architecture` ({direction, nodes, edges}),\n"
     "# `media` ([{type, src, poster?, alt, caption?}]); `highlights` supports 2-4 items (up to 6 without modules).\n"
@@ -26,6 +27,7 @@ PROJECTS_HEADER = (
 ARCHITECTURE_DIRECTIONS = {"LR", "TB"}
 ARCHITECTURE_NODE_KINDS = {"input", "service", "model", "store", "ui", "external", "process"}
 MEDIA_TYPES = {"video", "image"}
+ONE_LINER_MAX_WORDS = 22
 
 
 @dataclass(frozen=True)
@@ -329,6 +331,14 @@ def validate_project_media(media: Any, slug: str) -> list[str]:
                     f"projects.yaml ({slug}): media[{idx}].poster must be relative to /media/{slug}/"
                 )
     return errors
+
+
+def clean_one_liner(value: Any) -> str:
+    """Return a whitespace-normalised one-liner, or "" if it is missing or too long."""
+    if not isinstance(value, str):
+        return ""
+    words = value.split()
+    return " ".join(words) if len(words) <= ONE_LINER_MAX_WORDS else ""
 
 
 def slugify(value: str) -> str:

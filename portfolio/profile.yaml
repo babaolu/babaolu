@@ -12,6 +12,11 @@ intro: >-
   an MSc in Biomedical Engineering, with a long-term focus on applying AI to
   engineering and biomedical problems.
 
+# Optional short version of the intro, shown on the site homepage and CV.
+short_intro: >-
+  I design AI products and LLM pipelines, and direct AI coding agents to implement them. I own the
+  architecture, evaluation and testing.
+
 focus_areas:
   - title: LLM Pipelines & Evaluation
     bullets:

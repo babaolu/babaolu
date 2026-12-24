@@ -176,6 +176,8 @@ def cmd_weekly(paths: PortfolioPaths) -> int:
                 entry["live_url"] = live_url
             if draft.get("status"):
                 entry["status"] = draft["status"]
+            if draft.get("one_liner"):
+                entry["one_liner"] = draft["one_liner"]
             entry["summary"] = draft["summary"]
             if draft.get("modules"):
                 entry["modules"] = draft["modules"]
@@ -341,6 +343,8 @@ def cmd_draft_private(paths: PortfolioPaths, slug_filter: str | None = None) -> 
         }
         if draft_fields.get("status"):
             draft_entry["status"] = draft_fields["status"]
+        if draft_fields.get("one_liner"):
+            draft_entry["one_liner"] = draft_fields["one_liner"]
         draft_entry["summary"] = draft_fields["summary"]
         if draft_fields.get("modules"):
             draft_entry["modules"] = draft_fields["modules"]

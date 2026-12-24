@@ -9,6 +9,7 @@ from typing import Any
 import requests
 
 from .config import FALLBACK_MODELS, GEMINI_API, GEMINI_MODEL
+from .data import ONE_LINER_MAX_WORDS, clean_one_liner
 
 DEFAULT_AUTHORSHIP_VOICE = (
     "I act as architect and technical lead: I specify, review and test the systems, and "
@@ -24,6 +25,7 @@ PROJECT_DRAFT_SCHEMA: dict[str, Any] = {
     "properties": {
         "title": {"type": "STRING"},
         "status": {"type": "STRING"},
+        "one_liner": {"type": "STRING"},
         "summary": {"type": "STRING"},
         "modules": {
             "type": "ARRAY",
@@ -48,7 +50,7 @@ PROJECT_DRAFT_SCHEMA: dict[str, Any] = {
         "role": {"type": "STRING"},
         "live_url": {"type": "STRING"},
     },
-    "required": ["title", "summary", "highlights", "stack", "category"],
+    "required": ["title", "one_liner", "summary", "highlights", "stack", "category"],
 }
 
 
@@ -74,6 +76,7 @@ Output valid JSON matching the requested schema.
 • Ground every claim in the provided metadata, languages, README extract, docs/ADRs, schema/migration paths, and commit messages.
 • `title`: Clean project title (for private projects, use a generic descriptive title unless covered by allowed names).
 • `status`: Optional lifecycle status (`active`, `ongoing`, `prototype`, `completed`), or empty string "" if omitted.
+• `one_liner`: Required. Exactly one plain sentence of at most {ONE_LINER_MAX_WORDS} words saying what the project is or does. It follows the same writing, authorship and redaction rules as `summary`.
 • `summary`: 30–80 words explaining what the system does, the problem it solves, and the technical approach. Synthesize README and commits; never just echo a one-line description.
 • `modules`: Optional list of `{{"name", "description"}}` entries ONLY for multi-component case studies; otherwise empty list [].
 • `highlights`: 2–4 concise, concrete engineering bullet points (up to 6 when `modules` is empty; no leading bullet symbols).
@@ -236,6 +239,10 @@ def draft_project_entry(
     status = str(raw.get("status") or "").strip().lower()
     if status in {"active", "ongoing", "prototype", "completed"}:
         result["status"] = status
+
+    one_liner = clean_one_liner(raw.get("one_liner"))
+    if one_liner:
+        result["one_liner"] = one_liner
 
     if modules:
         result["modules"] = modules

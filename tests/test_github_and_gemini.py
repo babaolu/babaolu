@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
+import pytest
 import requests
 
 from portfolio.config import GH_API
@@ -180,3 +181,42 @@ def test_gemini_structured_json_with_model_fallback() -> None:
     assert result["title"] == "Mesh Tool"
     assert result["highlights"] == ["Implemented manifold verification", "Added OBJ/STL export"]
     assert "role" not in result  # empty string omitted
+
+
+def _draft_with(one_liner: object, private: bool = False) -> tuple[dict, dict]:
+    """Run draft_project_entry against a canned response; return (result, sent payload)."""
+    body = {"title": "T", "summary": "S.", "highlights": ["H"], "stack": ["C"], "category": "X"}
+    if one_liner is not None:
+        body["one_liner"] = one_liner
+    session = MagicMock(spec=requests.Session)
+    session.post.return_value = _mock_response(
+        {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": json.dumps(body)}]}}]}
+    )
+    result = draft_project_entry(
+        repo_context={"name": "t"},
+        voice={"authorship": "Lead.", "writing_rules": "Never say I built it."},
+        api_key="k",
+        private=private,
+        session=session,
+    )
+    return result, session.post.call_args.kwargs["json"]
+
+
+@pytest.mark.parametrize("private", [False, True])
+def test_gemini_is_asked_for_one_liner_under_the_writing_rules(private: bool) -> None:
+    result, payload = _draft_with("  Checks meshes\nfor holes. ", private=private)
+    assert result["one_liner"] == "Checks meshes for holes."
+    assert "one_liner" in payload["generationConfig"]["responseSchema"]["required"]
+    prompt = payload["systemInstruction"]["parts"][0]["text"]
+    assert "`one_liner`" in prompt and "at most 22 words" in prompt
+    assert "Never say I built it." in prompt
+
+
+@pytest.mark.parametrize("value", [None, "", "   ", " ".join(["word"] * 23)])
+def test_missing_or_too_long_one_liner_is_omitted(value: object) -> None:
+    assert "one_liner" not in _draft_with(value)[0]
+
+
+def test_one_liner_of_exactly_22_words_is_kept() -> None:
+    text = " ".join(["word"] * 22)
+    assert _draft_with(text)[0]["one_liner"] == text

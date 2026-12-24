@@ -329,6 +329,8 @@ def sync_private_projects(
             }
             if draft.get("status"):
                 entry["status"] = draft["status"]
+            if draft.get("one_liner"):
+                entry["one_liner"] = draft["one_liner"]
             entry["summary"] = draft["summary"]
             if draft.get("modules"):
                 entry["modules"] = draft["modules"]
