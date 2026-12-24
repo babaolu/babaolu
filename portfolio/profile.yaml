@@ -113,7 +113,7 @@ experience:
       Delivered full-stack web, mobile, and team product features across final-stage cohort sprints.
     highlights:
       - Contributed to team product work on the Zedu multi-client platform across the Zedu-Endor and upstream zedu-hng repositories.
-      - Designed and led delivery of the full-stack custom T-shirt e-commerce web and Android platform (Clirt) with SvelteKit, Drizzle ORM, Expo, and Pusher Channels.
+      - Designed and led delivery of the full-stack custom T-shirt e-commerce web and Android platform ([Clirt](https://clirt-delta.vercel.app)) with SvelteKit, Drizzle ORM, Expo, and Pusher Channels.
 
   - title: Software Engineering Intern
     org: HNG Internship
@@ -213,6 +213,7 @@ cv_exclude_skills:
   - Android NDK
   - CUDA
   - TensorFlow
+  - Termux
 
 contact:
   email: babaolu98@gmail.com

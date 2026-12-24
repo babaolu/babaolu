@@ -159,7 +159,7 @@ Designed and delivered full-stack web products and automated client systems usin
 Delivered full-stack web, mobile, and team product features across final-stage cohort sprints.
 
 * Contributed to team product work on the Zedu multi-client platform across the Zedu-Endor and upstream zedu-hng repositories.
-* Designed and led delivery of the full-stack custom T-shirt e-commerce web and Android platform (Clirt) with SvelteKit, Drizzle ORM, Expo, and Pusher Channels.
+* Designed and led delivery of the full-stack custom T-shirt e-commerce web and Android platform ([Clirt](https://clirt-delta.vercel.app)) with SvelteKit, Drizzle ORM, Expo, and Pusher Channels.
 
 ### Software Engineering Intern — HNG Internship (Apr 2026 – May 2026)
 
