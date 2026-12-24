@@ -1,5 +1,6 @@
 name: Babatunde Adeoti
 github_user: babaolu
+job_title: AI Product Engineer
 tagline: Building LLM pipelines, evaluation systems, and AI-powered products end to end.
 intro: >-
   I build AI-powered products and LLM pipelines with explicit evaluation, verification, and
@@ -90,7 +91,7 @@ experience:
       Solo technical lead designing and shipping a multi-application church management platform on
       a shared Supabase backend and cross-subdomain React/TypeScript frontends.
     highlights:
-      - Built multi-provider LLM report parsing and summarization alongside shared RBAC, follow-up CRM, CMS, and public 3D site modules.
+      - Directed multi-provider LLM report parsing and summarization alongside shared RBAC, follow-up CRM, CMS, and public 3D site modules.
       - Maintained shared auth, permission hooks, design tokens, and typed API contracts as versioned GitHub Packages consumed across repositories.
 
   - title: Independent Software & AI Engineer
@@ -101,18 +102,18 @@ experience:
       Designed and delivered full-stack web products and automated client systems using
       agent-directed implementation and end-to-end test suites.
     highlights:
-      - Built a multi-tenant PWA quotation, invoice, and receipt system for a catering business with PDF, PNG, and Word exports and Playwright end-to-end verification.
-      - Shipped custom event and tribute web applications in Svelte 5, Vite, HTML, and JavaScript.
+      - Directed delivery of a multi-tenant PWA quotation, invoice, and receipt system for a catering business with PDF, PNG, and Word exports and Playwright end-to-end verification.
+      - Delivered custom event and tribute web applications in Svelte 5, Vite, HTML, and JavaScript.
 
   - title: Software Engineering Intern
     org: HNG Internship
     start: "2026-09"
     end: "2026-10"
     summary: >-
-      Built full-stack web, mobile, and team product features across final-stage cohort sprints.
+      Delivered full-stack web, mobile, and team product features across final-stage cohort sprints.
     highlights:
       - Contributed to team product work on the Zedu multi-client platform across the Zedu-Endor and upstream zedu-hng repositories.
-      - Designed and shipped the full-stack custom T-shirt e-commerce web and Android platform (Clirt) with SvelteKit, Drizzle ORM, Expo, and Pusher Channels.
+      - Designed and led delivery of the full-stack custom T-shirt e-commerce web and Android platform (Clirt) with SvelteKit, Drizzle ORM, Expo, and Pusher Channels.
 
   - title: Software Engineering Intern
     org: HNG Internship
@@ -122,8 +123,8 @@ experience:
       Completed backend and DevOps cohort tasks covering API security, relational data modeling,
       and team service integration.
     highlights:
-      - Built REST API services with GitHub OAuth (PKCE), JWT/refresh tokens, RBAC, CSRF protection, rate limiting, and PostgreSQL persistence (`HNG_c14BE0`).
-      - Implemented Supabase-backed meals API endpoints for the `CAYA-HQ/Naija_Eats` team backend.
+      - Delivered REST API services with GitHub OAuth (PKCE), JWT/refresh tokens, RBAC, CSRF protection, rate limiting, and PostgreSQL persistence (`HNG_c14BE0`).
+      - Contributed Supabase-backed meals API endpoints to the `CAYA-HQ/Naija_Eats` team backend.
 
 education:
   - degree: MSc Biomedical Engineering
@@ -199,6 +200,19 @@ skills:
       - Manifold CSG
       - Android NDK
       - Termux
+
+# Left out of the CV's skills and project stacks only; the website still shows them.
+# Whole terms, ignoring case and version numbers ("Vulkan" also covers "Vulkan 1.1–1.4").
+cv_exclude_skills:
+  - C++
+  - CMake
+  - Slang
+  - Vulkan
+  - Cook-Torrance GGX PBR
+  - Manifold CSG
+  - Android NDK
+  - CUDA
+  - TensorFlow
 
 contact:
   email: babaolu98@gmail.com

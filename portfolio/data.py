@@ -18,6 +18,7 @@ PROJECTS_HEADER = (
     "# Public entries' `last_active` is advanced from GitHub push dates (never moved back);\n"
     "# set `pin_dates: true` on an entry to freeze it.\n"
     "# Optional fields: `one_liner` (one sentence, max 22 words, shown on site cards and the CV),\n"
+    "# `on_cv` (bool; false keeps the project off the CV, omitted = allowed),\n"
     "# `priority` (int, lower = earlier; omitted = last),\n"
     "# `status` (active|ongoing|prototype|completed), `extra_links` ([{label, url}]),\n"
     "# `modules` ([{name, description}]), `needs_review` (bool), `architecture` ({direction, nodes, edges}),\n"

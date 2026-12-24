@@ -4,6 +4,7 @@
 # Public entries' `last_active` is advanced from GitHub push dates (never moved back);
 # set `pin_dates: true` on an entry to freeze it.
 # Optional fields: `one_liner` (one sentence, max 22 words, shown on site cards and the CV),
+# `on_cv` (bool; false keeps the project off the CV, omitted = allowed),
 # `priority` (int, lower = earlier; omitted = last),
 # `status` (active|ongoing|prototype|completed), `extra_links` ([{label, url}]),
 # `modules` ([{name, description}]), `needs_review` (bool), `architecture` ({direction, nodes, edges}),
@@ -209,6 +210,7 @@
   repo_url: https://github.com/babaolu/TerAI
   priority: 3
   one_liner: Terminal AI assistant for Termux on Android, in C++20, using cloud or on-device models.
+  on_cv: false
   summary: Led the native ARM64 C++20 rewrite of TerAI, a terminal AI assistant for Termux using direct
     `libcurl` HTTP/SSE/NDJSON streaming with zero provider SDKs. It supports cloud providers, local Ollama,
     and optional in-process `llama.cpp` (`libllama.so`) linkage alongside a ReAct tool loop, token optimizer,
@@ -311,8 +313,9 @@
   visibility: public
   repo_url: https://github.com/babaolu/babaolu
   priority: 4
-  one_liner: The pipeline behind this site, which finds my projects, drafts descriptions and checks for
-    leaks every week.
+  one_liner: The pipeline behind my portfolio website, which finds my projects, drafts descriptions and
+    checks for leaks every week.
+  on_cv: false
   summary: Designed an AI-assisted portfolio pipeline pairing structured Gemini JSON drafting with deterministic
     Jinja2 rendering and automated leak checks. A weekly GitHub Actions workflow collects repository metadata
     and recent commits, discovers new private projects through a read-only token, drafts redacted entries
@@ -618,6 +621,7 @@
   repo_url: https://github.com/babaolu/MobileCAD
   priority: 7
   one_liner: Native 3D CAD app for Android, rendered with Vulkan.
+  on_cv: false
   summary: Designed and led MobileCAD, a native Android 3D CAD application targeting C++20 and Vulkan
     1.1–1.4 with Cook-Torrance GGX PBR shading. Rather than wrapping standard Java/Kotlin UI frameworks,
     it interfaces directly with Android's `NativeActivity` and `ANativeWindow` alongside a self-hosting
@@ -1145,6 +1149,7 @@
   priority: 8
   one_liner: Early prototype of a network that stores encrypted file pieces across devices and recovers
     from failures.
+  on_cv: false
   summary: Designed and led Poot, a prototype decentralized mobile compute and storage network structured
     as a Turborepo monorepo. Phase 1 implements a C++23 erasure-coding and encryption shard engine (native
     and Emscripten/WASM targets), a C++23/PostgreSQL orchestrator service, Next.js 16 and React Native

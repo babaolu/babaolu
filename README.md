@@ -144,29 +144,29 @@ Built for the Meta Global AI Developer Hackathon, 3ill is a multi-phone 3D scene
 
 Solo technical lead designing and shipping a multi-application church management platform on a shared Supabase backend and cross-subdomain React/TypeScript frontends.
 
-* Built multi-provider LLM report parsing and summarization alongside shared RBAC, follow-up CRM, CMS, and public 3D site modules.
+* Directed multi-provider LLM report parsing and summarization alongside shared RBAC, follow-up CRM, CMS, and public 3D site modules.
 * Maintained shared auth, permission hooks, design tokens, and typed API contracts as versioned GitHub Packages consumed across repositories.
 
 ### Independent Software & AI Engineer — Self-Employed (Jun 2026 – Present)
 
 Designed and delivered full-stack web products and automated client systems using agent-directed implementation and end-to-end test suites.
 
-* Built a multi-tenant PWA quotation, invoice, and receipt system for a catering business with PDF, PNG, and Word exports and Playwright end-to-end verification.
-* Shipped custom event and tribute web applications in Svelte 5, Vite, HTML, and JavaScript.
+* Directed delivery of a multi-tenant PWA quotation, invoice, and receipt system for a catering business with PDF, PNG, and Word exports and Playwright end-to-end verification.
+* Delivered custom event and tribute web applications in Svelte 5, Vite, HTML, and JavaScript.
 
 ### Software Engineering Intern — HNG Internship (Sep 2026 – Oct 2026)
 
-Built full-stack web, mobile, and team product features across final-stage cohort sprints.
+Delivered full-stack web, mobile, and team product features across final-stage cohort sprints.
 
 * Contributed to team product work on the Zedu multi-client platform across the Zedu-Endor and upstream zedu-hng repositories.
-* Designed and shipped the full-stack custom T-shirt e-commerce web and Android platform (Clirt) with SvelteKit, Drizzle ORM, Expo, and Pusher Channels.
+* Designed and led delivery of the full-stack custom T-shirt e-commerce web and Android platform (Clirt) with SvelteKit, Drizzle ORM, Expo, and Pusher Channels.
 
 ### Software Engineering Intern — HNG Internship (Apr 2026 – May 2026)
 
 Completed backend and DevOps cohort tasks covering API security, relational data modeling, and team service integration.
 
-* Built REST API services with GitHub OAuth (PKCE), JWT/refresh tokens, RBAC, CSRF protection, rate limiting, and PostgreSQL persistence (`HNG_c14BE0`).
-* Implemented Supabase-backed meals API endpoints for the `CAYA-HQ/Naija_Eats` team backend.
+* Delivered REST API services with GitHub OAuth (PKCE), JWT/refresh tokens, RBAC, CSRF protection, rate limiting, and PostgreSQL persistence (`HNG_c14BE0`).
+* Contributed Supabase-backed meals API endpoints to the `CAYA-HQ/Naija_Eats` team backend.
 
 ### Education
 

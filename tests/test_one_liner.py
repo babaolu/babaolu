@@ -15,6 +15,7 @@ from portfolio.private_sync import sync_private_projects
 
 CURATED: dict[str, Any] = {
     "one_liner": "A curated sentence that automation must keep.",
+    "on_cv": False,
     "priority": 4,
     "architecture": {
         "direction": "LR",
@@ -103,6 +104,10 @@ def test_weekly_preserves_curated_fields_and_adds_one_liner_to_new_entry(
         [_entry(s, vis, src, **copy.deepcopy(CURATED)) for s, (vis, src) in slugs.items()],
     )
 
+    with tmp_portfolio.profile_path.open("a", encoding="utf-8") as f:
+        f.write("job_title: Engineer\ncv_exclude_skills:\n  - C++\n")
+    profile_before = tmp_portfolio.profile_path.read_bytes()
+
     with (
         patch("portfolio.github_client.GitHubClient.gh_get", _fake_gh_get),
         patch(
@@ -117,6 +122,9 @@ def test_weekly_preserves_curated_fields_and_adds_one_liner_to_new_entry(
         # The run did refresh each entry, and left the curated fields alone.
         assert by_slug[slug]["last_active"] == "2026-12"
         assert {key: by_slug[slug].get(key) for key in CURATED} == CURATED
+    assert tmp_portfolio.profile_path.read_bytes() == profile_before
+    # A new project is allowed on the CV: the field is simply absent.
+    assert "on_cv" not in by_slug["pub-new"]
     assert by_slug["pub-new"]["one_liner"] == "A short drafted sentence."
 
 
