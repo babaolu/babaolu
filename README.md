@@ -172,7 +172,7 @@ Completed backend and DevOps cohort tasks covering API security, relational data
 
 * **MSc Biomedical Engineering**, University of Ibadan (Completed Nov 2026)
 * **Software Engineering Programme**, ALX (Completed Nov 2024)
-* **BSc Chemical Engineering**, Obafemi Awolowo University (2014–2019)
+* **BSc Chemical Engineering**, Obafemi Awolowo University (Completed 2021)
 
 ## Technical Skills
 
